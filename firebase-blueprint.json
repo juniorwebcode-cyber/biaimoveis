@@ -1,0 +1,217 @@
+{
+  "entities": {
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Foto ou planta otimizada armazenada no Vercel Blob.",
+      "type": "object",
+      "properties": {
+        "url": { "type": "string", "maxLength": 1000 },
+        "alt": { "type": "string", "maxLength": 240 },
+        "isCover": { "type": "boolean" },
+        "order": { "type": "number" }
+      },
+      "required": ["url", "alt", "isCover", "order"]
+    },
+    "Property": {
+      "title": "Property",
+      "description": "Imóvel residencial ou comercial cadastrado por Bia Luft Imóveis.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "purpose": { "type": "string", "enum": ["venda", "aluguel"] },
+        "type": { "type": "string", "enum": ["apartamento", "casa", "cobertura", "terreno", "sala-comercial"] },
+        "status": { "type": "string", "enum": ["rascunho", "publicado", "reservado", "vendido", "alugado"] },
+        "featured": { "type": "boolean" },
+        "price": { "type": "number" },
+        "city": { "type": "string", "enum": ["Porto Alegre", "Florianópolis"] },
+        "state": { "type": "string", "enum": ["RS", "SC"] },
+        "neighborhood": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "address": { "type": "string", "maxLength": 200 },
+        "showAddress": { "type": "boolean" },
+        "area": { "type": "number" },
+        "bedrooms": { "type": "number" },
+        "suites": { "type": "number" },
+        "bathrooms": { "type": "number" },
+        "parkingSpaces": { "type": "number" },
+        "description": { "type": "string", "maxLength": 8000 },
+        "features": { "type": "array" },
+        "lifestyleTags": { "type": "array" },
+        "images": { "type": "array" },
+        "videoUrl": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code",
+        "slug",
+        "title",
+        "purpose",
+        "type",
+        "status",
+        "featured",
+        "price",
+        "city",
+        "state",
+        "neighborhood",
+        "address",
+        "showAddress",
+        "area",
+        "bedrooms",
+        "suites",
+        "bathrooms",
+        "parkingSpaces",
+        "description",
+        "features",
+        "lifestyleTags",
+        "images",
+        "videoUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Development": {
+      "title": "Development",
+      "description": "Empreendimento imobiliário administrado por Bia Luft Imóveis.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "status": { "type": "string", "enum": ["rascunho", "publicado"] },
+        "city": { "type": "string", "enum": ["Porto Alegre", "Florianópolis"] },
+        "state": { "type": "string", "enum": ["RS", "SC"] },
+        "neighborhood": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 8000 },
+        "additionalInfo": { "type": "string", "maxLength": 4000 },
+        "features": { "type": "array" },
+        "images": { "type": "array" },
+        "floorPlans": { "type": "array" },
+        "videos": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "title",
+        "status",
+        "city",
+        "state",
+        "neighborhood",
+        "description",
+        "additionalInfo",
+        "features",
+        "images",
+        "floorPlans",
+        "videos",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Lead captado pelo formulário de atendimento ou página de imóvel.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "interest": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "propertyCode": { "type": "string", "maxLength": 40 },
+        "propertyTitle": { "type": "string", "maxLength": 180 },
+        "message": { "type": "string", "minLength": 3, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["novo", "em_atendimento", "concluido"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "phone",
+        "email",
+        "interest",
+        "propertyCode",
+        "propertyTitle",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Configurações institucionais, imagens e textos públicos de Bia Luft Imóveis.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "brokerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "logoUrl": { "type": "string", "maxLength": 1000 },
+        "brokerPhotoUrl": { "type": "string", "maxLength": 1000 },
+        "heroImageUrl": { "type": "string", "maxLength": 1000 },
+        "heroTitle": { "type": "string", "minLength": 4, "maxLength": 180 },
+        "heroSubtitle": { "type": "string", "minLength": 4, "maxLength": 280 },
+        "aboutText": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "aboutExtendedText": { "type": "string", "maxLength": 4000 },
+        "whatsappNumber": { "type": "string", "minLength": 10, "maxLength": 24, "pattern": "^[0-9]+$" },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "facebookName": { "type": "string", "maxLength": 120 },
+        "locations": { "type": "array" },
+        "footerText": { "type": "string", "maxLength": 400 },
+        "seoTitle": { "type": "string", "maxLength": 120 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandName",
+        "brokerName",
+        "logoUrl",
+        "brokerPhotoUrl",
+        "heroImageUrl",
+        "heroTitle",
+        "heroSubtitle",
+        "aboutText",
+        "aboutExtendedText",
+        "whatsappNumber",
+        "instagramUrl",
+        "facebookName",
+        "locations",
+        "footerText",
+        "seoTitle",
+        "seoDescription",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Registro de administrador autorizado.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/Property" },
+      "description": "Coleção de imóveis para venda e locação."
+    },
+    "/developments/{developmentId}": {
+      "schema": { "$ref": "#/entities/Development" },
+      "description": "Coleção de empreendimentos imobiliários."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Leads enviados pelos visitantes via formulário."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Documento de configurações globais do site (settings/site)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Lista de administradores autorizados."
+    }
+  }
+}

@@ -1,0 +1,320 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Health check document for startup connectivity verification
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // Core helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return (isVerifiedUser() && request.auth.token.email == 'juniorwebcode@gmail.com') ||
+        (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isSafeUrlOrEmpty(val, maxLen) {
+      return isValidString(val, 0, maxLen) && (
+        val == '' ||
+        val.matches('^https?://.*') ||
+        val.matches('^/[^/].*')
+      );
+    }
+
+    function isValidStringArray(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidMediaArray(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (
+        arr.size() == 0 ||
+        (arr[0] is map && arr[0].url is string && isSafeUrlOrEmpty(arr[0].url, 1000))
+      );
+    }
+
+    function isValidProperty(data) {
+      return data.keys().hasAll([
+        'code', 'slug', 'title', 'purpose', 'type', 'status', 'featured',
+        'price', 'city', 'state', 'neighborhood', 'address', 'showAddress',
+        'area', 'bedrooms', 'suites', 'bathrooms', 'parkingSpaces',
+        'description', 'features', 'lifestyleTags', 'images', 'videoUrl',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'code', 'slug', 'title', 'purpose', 'type', 'status', 'featured',
+        'price', 'city', 'state', 'neighborhood', 'address', 'showAddress',
+        'area', 'bedrooms', 'suites', 'bathrooms', 'parkingSpaces',
+        'description', 'features', 'lifestyleTags', 'images', 'videoUrl',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidString(data.code, 2, 32) &&
+      data.code.matches('^[a-zA-Z0-9_\\-]+$') &&
+      isValidString(data.slug, 2, 140) &&
+      data.slug.matches('^[a-z0-9\\-]+$') &&
+      isValidString(data.title, 3, 160) &&
+      data.purpose in ['venda', 'aluguel'] &&
+      data.type in ['apartamento', 'casa', 'cobertura', 'terreno', 'sala-comercial'] &&
+      data.status in ['rascunho', 'publicado', 'reservado', 'vendido', 'alugado'] &&
+      data.featured is bool &&
+      data.price is number && data.price >= 0 &&
+      data.city in ['Porto Alegre', 'Florianópolis'] &&
+      data.state in ['RS', 'SC'] &&
+      isValidString(data.neighborhood, 2, 100) &&
+      isValidString(data.address, 0, 200) &&
+      data.showAddress is bool &&
+      data.area is number && data.area >= 0 &&
+      data.bedrooms is number && data.bedrooms >= 0 && data.bedrooms <= 50 &&
+      data.suites is number && data.suites >= 0 && data.suites <= 50 &&
+      data.bathrooms is number && data.bathrooms >= 0 && data.bathrooms <= 50 &&
+      data.parkingSpaces is number && data.parkingSpaces >= 0 && data.parkingSpaces <= 100 &&
+      isValidString(data.description, 0, 8000) &&
+      isValidStringArray(data.features, 40) &&
+      isValidStringArray(data.lifestyleTags, 10) &&
+      isValidMediaArray(data.images, 40) &&
+      isSafeUrlOrEmpty(data.videoUrl, 1000) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidDevelopment(data) {
+      return data.keys().hasAll([
+        'slug', 'title', 'status', 'city', 'state', 'neighborhood',
+        'description', 'additionalInfo', 'features', 'images',
+        'floorPlans', 'videos', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'slug', 'title', 'status', 'city', 'state', 'neighborhood',
+        'description', 'additionalInfo', 'features', 'images',
+        'floorPlans', 'videos', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidString(data.slug, 2, 140) &&
+      data.slug.matches('^[a-z0-9\\-]+$') &&
+      isValidString(data.title, 3, 160) &&
+      data.status in ['rascunho', 'publicado'] &&
+      data.city in ['Porto Alegre', 'Florianópolis'] &&
+      data.state in ['RS', 'SC'] &&
+      isValidString(data.neighborhood, 2, 100) &&
+      isValidString(data.description, 0, 8000) &&
+      isValidString(data.additionalInfo, 0, 4000) &&
+      isValidStringArray(data.features, 40) &&
+      isValidMediaArray(data.images, 40) &&
+      isValidMediaArray(data.floorPlans, 20) &&
+      isValidMediaArray(data.videos, 10) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll([
+        'name', 'phone', 'email', 'interest', 'propertyCode',
+        'propertyTitle', 'message', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'phone', 'email', 'interest', 'propertyCode',
+        'propertyTitle', 'message', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidString(data.name, 2, 120) &&
+      isValidString(data.phone, 6, 40) &&
+      isValidString(data.email, 0, 160) &&
+      isValidString(data.interest, 2, 120) &&
+      isValidString(data.propertyCode, 0, 40) &&
+      isValidString(data.propertyTitle, 0, 180) &&
+      isValidString(data.message, 3, 2000) &&
+      data.status in ['novo', 'em_atendimento', 'concluido'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+        'brandName', 'brokerName', 'logoUrl', 'brokerPhotoUrl',
+        'heroImageUrl', 'heroTitle', 'heroSubtitle', 'aboutText',
+        'aboutExtendedText', 'whatsappNumber', 'instagramUrl',
+        'facebookName', 'locations', 'footerText', 'seoTitle',
+        'seoDescription', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'brandName', 'brokerName', 'logoUrl', 'brokerPhotoUrl',
+        'heroImageUrl', 'heroTitle', 'heroSubtitle', 'aboutText',
+        'aboutExtendedText', 'whatsappNumber', 'instagramUrl',
+        'facebookName', 'locations', 'footerText', 'seoTitle',
+        'seoDescription', 'updatedAt'
+      ]) &&
+      isValidString(data.brandName, 2, 100) &&
+      isValidString(data.brokerName, 2, 100) &&
+      isSafeUrlOrEmpty(data.logoUrl, 1000) &&
+      isSafeUrlOrEmpty(data.brokerPhotoUrl, 1000) &&
+      isSafeUrlOrEmpty(data.heroImageUrl, 1000) &&
+      isValidString(data.heroTitle, 4, 180) &&
+      isValidString(data.heroSubtitle, 4, 280) &&
+      isValidString(data.aboutText, 10, 2000) &&
+      isValidString(data.aboutExtendedText, 0, 4000) &&
+      isValidString(data.whatsappNumber, 10, 24) &&
+      data.whatsappNumber.matches('^[0-9]+$') &&
+      isSafeUrlOrEmpty(data.instagramUrl, 300) &&
+      isValidString(data.facebookName, 0, 120) &&
+      isValidStringArray(data.locations, 10) &&
+      isValidString(data.footerText, 0, 400) &&
+      isValidString(data.seoTitle, 0, 120) &&
+      isValidString(data.seoDescription, 0, 320) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        isValidString(data.email, 5, 160) &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    // Properties Collection
+    match /properties/{propertyId} {
+      allow get: if isValidId(propertyId) && (
+        resource == null ||
+        existing().status in ['publicado', 'reservado', 'vendido', 'alugado'] ||
+        isAdmin()
+      );
+      allow list: if existing().status in ['publicado', 'reservado', 'vendido', 'alugado'] || isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(propertyId) &&
+        isValidProperty(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(propertyId) &&
+        isValidProperty(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'code', 'slug', 'title', 'purpose', 'type', 'status', 'featured',
+          'price', 'city', 'state', 'neighborhood', 'address', 'showAddress',
+          'area', 'bedrooms', 'suites', 'bathrooms', 'parkingSpaces',
+          'description', 'features', 'lifestyleTags', 'images', 'videoUrl',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(propertyId) && isAdmin();
+    }
+
+    // Developments Collection
+    match /developments/{developmentId} {
+      allow get: if isValidId(developmentId) && (
+        resource == null ||
+        existing().status == 'publicado' ||
+        isAdmin()
+      );
+      allow list: if existing().status == 'publicado' || isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(developmentId) &&
+        isValidDevelopment(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(developmentId) &&
+        isValidDevelopment(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'title', 'status', 'city', 'state', 'neighborhood',
+          'description', 'additionalInfo', 'features', 'images',
+          'floorPlans', 'videos', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(developmentId) && isAdmin();
+    }
+
+    // Leads Collection (PII protected: public create only, admin read/update/delete)
+    match /leads/{leadId} {
+      allow get: if isSignedIn() && isValidId(leadId) && isAdmin();
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isValidId(leadId) &&
+        isValidLead(incoming()) &&
+        incoming().status == 'novo' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(leadId) &&
+        isValidLead(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (existing().status != 'concluido' || isAdmin()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(leadId) && isAdmin();
+    }
+
+    // Site Settings Collection (Public read for 'site', Admin write)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && (
+        settingId == 'site' ||
+        (isSignedIn() && isAdmin())
+      );
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(settingId) &&
+        settingId == 'site' &&
+        isValidSiteSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(settingId) &&
+        settingId == 'site' &&
+        isValidSiteSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName', 'brokerName', 'logoUrl', 'brokerPhotoUrl',
+          'heroImageUrl', 'heroTitle', 'heroSubtitle', 'aboutText',
+          'aboutExtendedText', 'whatsappNumber', 'instagramUrl',
+          'facebookName', 'locations', 'footerText', 'seoTitle',
+          'seoDescription', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    // Admins Collection
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && isAdmin();
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(userId) && isAdmin();
+    }
+  }
+}
