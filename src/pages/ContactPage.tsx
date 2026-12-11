@@ -5,7 +5,7 @@ import { LeadForm } from '../components/LeadForm';
 import { buildWhatsAppUrl, getSafeHref } from '../utils/formatters';
 
 export function ContactPage({ mode = 'atendimento' }: { mode?: 'atendimento' | 'contato' }) {
-  const { settings } = useApp();
+  const { settings, regionalPresence } = useApp();
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
     'Olá, Bia! Gostaria de falar sobre compra ou locação de imóveis.'
@@ -25,7 +25,7 @@ export function ContactPage({ mode = 'atendimento' }: { mode?: 'atendimento' | '
               </h1>
               <p className="mt-5 text-sm md:text-base text-[#5E6066] leading-relaxed">
                 Atendimento direto com {settings.brokerName} para venda e locação em{' '}
-                {settings.locations.join(' e ')}. Envie sua mensagem pelo formulário ou fale
+                {regionalPresence.inlineSummary}. Envie sua mensagem pelo formulário ou fale
                 diretamente pelo WhatsApp.
               </p>
             </div>
@@ -69,7 +69,7 @@ export function ContactPage({ mode = 'atendimento' }: { mode?: 'atendimento' | '
                   Regiões atendidas
                 </p>
                 <p className="text-sm text-[#141517] mt-1">
-                  {settings.locations.join(' · ')}
+                  {regionalPresence.locationLabels.join(' · ')}
                 </p>
               </div>
             </div>

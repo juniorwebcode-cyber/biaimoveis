@@ -57,3 +57,30 @@ export function getSafeHref(url: string): string {
   }
   return '#';
 }
+
+export function getBlogCategoryLabel(category: string): string {
+  const labels: Record<string, string> = {
+    mercado: 'Mercado Imobiliário',
+    arquitetura: 'Arquitetura & Design',
+    lifestyle: 'Estilo de Viver',
+    lancamentos: 'Lançamentos',
+    guia: 'Guia de Compra e Locação',
+  };
+  return labels[category] || category;
+}
+
+export function formatDatePtBR(dateString?: string): string {
+  if (!dateString) return '';
+  const match = dateString.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) {
+    const dt = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    if (!Number.isNaN(dt.getTime())) {
+      return new Intl.DateTimeFormat('pt-BR', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      }).format(dt);
+    }
+  }
+  return dateString;
+}

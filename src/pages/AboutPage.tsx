@@ -10,7 +10,7 @@ const OFFICIAL_BROKER_PHOTO =
   'https://i.postimg.cc/mrGz37D5/file-000000009508820e93f99d40140fd3eb.png';
 
 export function AboutPage() {
-  const { settings } = useApp();
+  const { settings, regionalPresence } = useApp();
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
     'Olá, Bia! Gostaria de agendar uma conversa sobre imóveis.'
@@ -29,9 +29,9 @@ export function AboutPage() {
     {
       num: '02',
       icon: Home,
-      title: 'Curadoria seletiva',
+      title: 'Seleção criteriosa',
       description:
-        'Em vez de excesso de opções desconexas, apresentamos uma seleção criteriosa e enxuta de imóveis e empreendimentos alinhados ao que faz sentido para o seu momento.',
+        'Em vez de excesso de opções desconexas, apresentamos uma seleção exclusiva e enxuta de imóveis e empreendimentos alinhados ao que faz sentido para o seu momento.',
     },
     {
       num: '03',
@@ -53,7 +53,7 @@ export function AboutPage() {
     {
       eyebrow: 'Aquisição',
       title: 'Compra de imóveis',
-      text: 'Busca orientada para moradia ou investimento em apartamentos, casas, coberturas, terrenos e salas comerciais em Porto Alegre e Florianópolis.',
+      text: `Busca orientada para moradia ou investimento em apartamentos, casas, coberturas, terrenos e salas comerciais em ${regionalPresence.inlineSummary}.`,
       cta: 'Explorar imóveis à venda',
       to: '/comprar',
     },
@@ -80,7 +80,7 @@ export function AboutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-stretch">
           <Reveal className="lg:col-span-6 flex flex-col justify-center">
             <p className="text-xs uppercase tracking-[0.24em] text-[#9A7B4F] mb-4">
-              {settings.brandName} · Curadoria Imobiliária
+              {settings.brandName} · Consultoria Imobiliária
             </p>
             <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] text-[#141517] font-normal leading-[1.04] text-balance">
               {settings.brokerName}
@@ -115,7 +115,7 @@ export function AboutPage() {
                   Localidades
                 </p>
                 <p className="text-sm text-[#141517] font-medium mt-1">
-                  {settings.locations.join(' e ')}
+                  {regionalPresence.inlineSummary}
                 </p>
               </div>
               <div>
@@ -181,7 +181,7 @@ export function AboutPage() {
                   {settings.brokerName}
                 </p>
                 <p className="text-xs text-white/75 mt-1">
-                  {settings.locations.join('  ·  ')}
+                  {regionalPresence.locationLabels.join('  ·  ')}
                 </p>
               </div>
             </div>
@@ -242,79 +242,77 @@ export function AboutPage() {
                 Atuação regional
               </p>
               <h2 className="font-serif text-3xl md:text-5xl font-normal text-balance">
-                Dois mercados, o mesmo critério de seleção
+                {regionalPresence.regions.length === 1
+                  ? `Atuação dedicada em ${regionalPresence.regions[0].city}`
+                  : 'Mercados diferentes, o mesmo critério de seleção'}
               </h2>
             </div>
             <span className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-white/70">
               <MapPin className="w-4 h-4 text-[#D4B483]" />
-              <span>Rio Grande do Sul e Santa Catarina</span>
+              <span>{regionalPresence.statesSummary}</span>
             </span>
           </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-            <Reveal>
-              <div className="group rounded-3xl overflow-hidden border border-white/12 bg-[#16181B]">
-                <div className="relative aspect-[16/10] overflow-hidden">
-                  <ParallaxMedia
-                    src="/src/assets/images/city_porto_alegre_1796994317574.jpg"
-                    alt="Porto Alegre — RS"
-                    className="w-full h-full"
-                    fallbackTitle="Porto Alegre — RS"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#16181B] via-black/20 to-transparent" />
-                </div>
-                <div className="p-7 md:p-9">
-                  <p className="text-xs uppercase tracking-[0.2em] text-[#D4B483]">
-                    Rio Grande do Sul
-                  </p>
-                  <h3 className="font-serif text-3xl text-white mt-1.5">Porto Alegre / RS</h3>
-                  <p className="text-sm text-white/75 mt-3 leading-relaxed">
-                    Seleção de apartamentos, casas, coberturas, terrenos e salas comerciais em bairros
-                    residenciais e eixos consolidados da capital gaúcha, atendendo demandas de compra
-                    e locação com proximidade.
-                  </p>
-                  <Link
-                    to="/imoveis?cidade=Porto%20Alegre"
-                    className="mt-6 min-h-[44px] px-6 rounded-full border border-white/30 text-white hover:bg-white hover:text-[#141517] text-xs uppercase tracking-[0.16em] inline-flex items-center gap-2 transition-colors"
-                  >
-                    <span>Ver imóveis em Porto Alegre</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
-            </Reveal>
+          <div
+            className={
+              regionalPresence.regions.length === 1
+                ? 'grid grid-cols-1 gap-6 md:gap-8'
+                : regionalPresence.regions.length === 2 || regionalPresence.regions.length === 4
+                ? 'grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8'
+                : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8'
+            }
+          >
+            {regionalPresence.regions.map((region, idx) => {
+              const neighborhoodText =
+                region.neighborhoods.length > 0
+                  ? `Bairros atendidos: ${region.neighborhoods.slice(0, 5).join(', ')}.`
+                  : `Atuação em compra, locação e projetos selecionados em ${region.city}.`;
+              const countSummary =
+                region.totalCount > 0
+                  ? `Portfólio ativo com ${region.propertyCount} ${region.propertyCount === 1 ? 'imóvel' : 'imóveis'}${
+                      region.developmentCount > 0
+                        ? ` e ${region.developmentCount} ${region.developmentCount === 1 ? 'empreendimento' : 'empreendimentos'}`
+                        : ''
+                    } em ${region.city}. `
+                  : '';
 
-            <Reveal delay={0.06}>
-              <div className="group rounded-3xl overflow-hidden border border-white/12 bg-[#16181B]">
-                <div className="relative aspect-[16/10] overflow-hidden">
-                  <ParallaxMedia
-                    src="/src/assets/images/city_florianopolis_1796994318060.jpg"
-                    alt="Florianópolis — SC"
-                    className="w-full h-full"
-                    fallbackTitle="Florianópolis — SC"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#16181B] via-black/20 to-transparent" />
-                </div>
-                <div className="p-7 md:p-9">
-                  <p className="text-xs uppercase tracking-[0.2em] text-[#D4B483]">
-                    Santa Catarina
-                  </p>
-                  <h3 className="font-serif text-3xl text-white mt-1.5">Florianópolis / SC</h3>
-                  <p className="text-sm text-white/75 mt-3 leading-relaxed">
-                    Curadoria voltada a residências contemporâneas, imóveis próximos à praia,
-                    coberturas e lançamentos na ilha, alinhando qualidade de vida, arquitetura e
-                    segurança patrimonial.
-                  </p>
-                  <Link
-                    to="/imoveis?cidade=Florian%C3%B3polis"
-                    className="mt-6 min-h-[44px] px-6 rounded-full border border-white/30 text-white hover:bg-white hover:text-[#141517] text-xs uppercase tracking-[0.16em] inline-flex items-center gap-2 transition-colors"
-                  >
-                    <span>Ver imóveis em Florianópolis</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
-            </Reveal>
+              return (
+                <Reveal key={region.key} delay={idx * 0.05}>
+                  <div className="group rounded-3xl overflow-hidden border border-white/12 bg-[#16181B] h-full flex flex-col">
+                    <div className="relative aspect-[16/10] overflow-hidden">
+                      <ParallaxMedia
+                        src={region.coverImage}
+                        alt={region.dashLabel}
+                        className="w-full h-full"
+                        fallbackTitle={region.dashLabel}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#16181B] via-black/20 to-transparent" />
+                    </div>
+                    <div className="p-7 md:p-9 flex-1 flex flex-col justify-between">
+                      <div>
+                        <p className="text-xs uppercase tracking-[0.2em] text-[#D4B483]">
+                          {region.stateFullName}
+                        </p>
+                        <h3 className="font-serif text-3xl text-white mt-1.5">
+                          {region.slashLabel}
+                        </h3>
+                        <p className="text-sm text-white/75 mt-3 leading-relaxed">
+                          {countSummary}
+                          {neighborhoodText}
+                        </p>
+                      </div>
+                      <Link
+                        to={`/imoveis?cidade=${encodeURIComponent(region.city)}`}
+                        className="mt-6 min-h-[44px] px-6 rounded-full border border-white/30 text-white hover:bg-white hover:text-[#141517] text-xs uppercase tracking-[0.16em] inline-flex items-center gap-2 w-fit transition-colors"
+                      >
+                        <span>Ver imóveis em {region.city}</span>
+                        <ArrowUpRight className="w-4 h-4" />
+                      </Link>
+                    </div>
+                  </div>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -370,7 +368,7 @@ export function AboutPage() {
             </h2>
             <p className="mt-5 text-sm md:text-base text-[#5E6066] leading-relaxed">
               Compartilhe o perfil de imóvel que você procura para compra ou locação, ou solicite
-              informações sobre um endereço específico em Porto Alegre ou Florianópolis.
+              informações sobre um endereço específico em {regionalPresence.inlineSummary}.
             </p>
 
             <div className="mt-8 rounded-3xl bg-[#F8F7F4] border border-[#E5E2DA] p-6 space-y-3 text-sm text-[#5E6066]">
@@ -383,7 +381,7 @@ export function AboutPage() {
               </p>
               <p>
                 <strong className="font-medium text-[#141517]">Cidades:</strong>{' '}
-                {settings.locations.join(' e ')}
+                {regionalPresence.inlineSummary}
               </p>
               <p>
                 <strong className="font-medium text-[#141517]">Redes:</strong> Instagram

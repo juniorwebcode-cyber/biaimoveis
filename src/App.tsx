@@ -13,6 +13,8 @@ const loadCatalogPage = () => import('./pages/CatalogPage');
 const loadPropertyDetailPage = () => import('./pages/PropertyDetailPage');
 const loadDevelopmentsPage = () => import('./pages/DevelopmentsPage');
 const loadDevelopmentDetailPage = () => import('./pages/DevelopmentDetailPage');
+const loadBlogPage = () => import('./pages/BlogPage');
+const loadBlogPostDetailPage = () => import('./pages/BlogPostDetailPage');
 const loadAboutPage = () => import('./pages/AboutPage');
 const loadContactPage = () => import('./pages/ContactPage');
 const loadPrivacyPage = () => import('./pages/PrivacyPage');
@@ -29,6 +31,12 @@ const DevelopmentsPage = lazy(() =>
 );
 const DevelopmentDetailPage = lazy(() =>
   loadDevelopmentDetailPage().then((m) => ({ default: m.DevelopmentDetailPage }))
+);
+const BlogPage = lazy(() =>
+  loadBlogPage().then((m) => ({ default: m.BlogPage }))
+);
+const BlogPostDetailPage = lazy(() =>
+  loadBlogPostDetailPage().then((m) => ({ default: m.BlogPostDetailPage }))
 );
 const AboutPage = lazy(() =>
   loadAboutPage().then((m) => ({ default: m.AboutPage }))
@@ -60,6 +68,10 @@ export function prefetchRoute(path: string): void {
     void loadDevelopmentsPage();
   } else if (path.startsWith('/empreendimento/')) {
     void loadDevelopmentDetailPage();
+  } else if (path === '/blog') {
+    void loadBlogPage();
+  } else if (path.startsWith('/blog/')) {
+    void loadBlogPostDetailPage();
   } else if (path.startsWith('/sobre')) {
     void loadAboutPage();
   } else if (path.startsWith('/atendimento') || path.startsWith('/contato')) {
@@ -201,6 +213,22 @@ function AppShell() {
             element={
               <PublicLayout onReplayIntro={handleReplayIntro}>
                 <DevelopmentDetailPage />
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/blog"
+            element={
+              <PublicLayout onReplayIntro={handleReplayIntro}>
+                <BlogPage />
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/blog/:slug"
+            element={
+              <PublicLayout onReplayIntro={handleReplayIntro}>
+                <BlogPostDetailPage />
               </PublicLayout>
             }
           />

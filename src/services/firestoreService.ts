@@ -15,6 +15,7 @@ import {
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import {
   DEFAULT_SITE_SETTINGS,
+  type BlogPost,
   type Development,
   type Lead,
   type LeadStatus,
@@ -126,6 +127,31 @@ export async function fetchPublicDevelopmentBySlugOrId(slugOrId: string): Promis
   return list.find((item) => item.slug === slugOrId || item.id === slugOrId) || null;
 }
 
+export async function fetchPublicBlogPosts(maxLimit = 60): Promise<BlogPost[]> {
+  const path = 'blog_posts';
+  try {
+    const q = query(
+      collection(db, path),
+      where('status', '==', 'publicado'),
+      limit(maxLimit)
+    );
+    const snap = await getDocs(q);
+    const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<BlogPost, 'id'>) }));
+    return list.sort((a, b) => {
+      const dateDiff = (b.publishedAt || '').localeCompare(a.publishedAt || '');
+      if (dateDiff !== 0) return dateDiff;
+      return toTimestampMs(b.createdAt) - toTimestampMs(a.createdAt);
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function fetchPublicBlogPostBySlugOrId(slugOrId: string): Promise<BlogPost | null> {
+  const list = await fetchPublicBlogPosts(100);
+  return list.find((item) => item.slug === slugOrId || item.id === slugOrId) || null;
+}
+
 export async function submitLead(input: {
   name: string;
   phone: string;
@@ -193,8 +219,11 @@ export async function savePropertyAdmin(
     status: property.status,
     featured: Boolean(property.featured),
     price: Math.max(0, Number(property.price) || 0),
-    city: property.city,
-    state: property.city === 'Porto Alegre' ? 'RS' : 'SC',
+    city: (property.city || 'Porto Alegre').trim().slice(0, 100),
+    state: (property.state || (property.city === 'Florianópolis' ? 'SC' : 'RS'))
+      .trim()
+      .toUpperCase()
+      .slice(0, 4),
     neighborhood: property.neighborhood.trim().slice(0, 100),
     address: (property.address || '').trim().slice(0, 200),
     showAddress: Boolean(property.showAddress),
@@ -260,8 +289,11 @@ export async function saveDevelopmentAdmin(
     slug: cleanSlug,
     title: dev.title.trim().slice(0, 160),
     status: dev.status,
-    city: dev.city,
-    state: dev.city === 'Porto Alegre' ? 'RS' : 'SC',
+    city: (dev.city || 'Porto Alegre').trim().slice(0, 100),
+    state: (dev.state || (dev.city === 'Florianópolis' ? 'SC' : 'RS'))
+      .trim()
+      .toUpperCase()
+      .slice(0, 4),
     neighborhood: dev.neighborhood.trim().slice(0, 100),
     description: (dev.description || '').trim().slice(0, 8000),
     additionalInfo: (dev.additionalInfo || '').trim().slice(0, 4000),
@@ -292,6 +324,70 @@ export async function deleteDevelopmentAdmin(id: string): Promise<void> {
   const path = `developments/${cleanId}`;
   try {
     await deleteDoc(doc(db, 'developments', cleanId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function fetchAllBlogPostsAdmin(): Promise<BlogPost[]> {
+  const path = 'blog_posts';
+  try {
+    const q = query(collection(db, path), limit(150));
+    const snap = await getDocs(q);
+    const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<BlogPost, 'id'>) }));
+    return list.sort((a, b) => toTimestampMs(b.createdAt) - toTimestampMs(a.createdAt));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function saveBlogPostAdmin(
+  post: Omit<BlogPost, 'id' | 'createdAt' | 'updatedAt'>,
+  existingId?: string
+): Promise<string> {
+  const id = existingId ? sanitizeId(existingId) : generateDocId('post');
+  const path = `blog_posts/${id}`;
+  const cleanSlug = slugifyText(post.slug || post.title) || `artigo-${Date.now()}`;
+  const contentClean = (post.content || '').trim().slice(0, 20000);
+  const wordCount = contentClean.split(/\s+/).filter(Boolean).length;
+  const computedReadTime = Math.min(120, Math.max(1, Number(post.readTimeMinutes) || Math.ceil(wordCount / 180) || 2));
+
+  const basePayload = {
+    slug: cleanSlug,
+    title: post.title.trim().slice(0, 180),
+    subtitle: (post.subtitle || '').trim().slice(0, 320),
+    category: post.category || 'mercado',
+    authorName: (post.authorName || 'Beatriz Luft').trim().slice(0, 100),
+    status: post.status,
+    featured: Boolean(post.featured),
+    publishedAt: (post.publishedAt || new Date().toISOString().slice(0, 10)).trim().slice(0, 32),
+    readTimeMinutes: computedReadTime,
+    content: contentClean,
+    images: sanitizeMediaArray(post.images, 40),
+    videos: sanitizeMediaArray(post.videos, 10),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    if (existingId) {
+      await updateDoc(doc(db, 'blog_posts', id), basePayload);
+    } else {
+      await setDoc(doc(db, 'blog_posts', id), {
+        ...basePayload,
+        createdAt: serverTimestamp(),
+      });
+    }
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, existingId ? OperationType.UPDATE : OperationType.CREATE, path);
+  }
+}
+
+export async function deleteBlogPostAdmin(id: string): Promise<void> {
+  const cleanId = sanitizeId(id);
+  const path = `blog_posts/${cleanId}`;
+  try {
+    await deleteDoc(doc(db, 'blog_posts', cleanId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }

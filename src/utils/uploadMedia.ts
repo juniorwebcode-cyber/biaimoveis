@@ -23,7 +23,7 @@ function sanitizeFileName(name: string): string {
 
 export async function uploadMediaFile(params: {
   file: File;
-  folder: 'imoveis' | 'empreendimentos' | 'plantas' | 'videos' | 'config';
+  folder: 'imoveis' | 'empreendimentos' | 'plantas' | 'videos' | 'config' | 'blog';
   adminToken: string;
   blobConfigured: boolean;
   compression?: CompressionOptions;

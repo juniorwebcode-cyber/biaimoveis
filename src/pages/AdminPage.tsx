@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  Film,
   Home,
   KeyRound,
   LayoutDashboard,
@@ -15,6 +16,7 @@ import {
   LogOut,
   Mail,
   MessageSquare,
+  Newspaper,
   Plus,
   Settings,
   Trash2,
@@ -23,14 +25,17 @@ import {
 import { useApp } from '../context/AppContext';
 import {
   authorizeAdminUid,
+  deleteBlogPostAdmin,
   deleteDevelopmentAdmin,
   deleteLeadAdmin,
   deletePropertyAdmin,
+  fetchAllBlogPostsAdmin,
   fetchAllDevelopmentsAdmin,
   fetchAllLeadsAdmin,
   fetchAllPropertiesAdmin,
   fetchAuthorizedAdmins,
   revokeAdminUid,
+  saveBlogPostAdmin,
   saveDevelopmentAdmin,
   savePropertyAdmin,
   saveSiteSettingsAdmin,
@@ -38,7 +43,9 @@ import {
   type AdminUserRecord,
 } from '../services/firestoreService';
 import type {
-  CityName,
+  BlogPost,
+  BlogPostCategory,
+  BlogPostStatus,
   Development,
   Lead,
   LeadStatus,
@@ -55,13 +62,26 @@ import {
 import {
   buildWhatsAppUrl,
   formatCurrencyBRL,
+  formatDatePtBR,
+  getBlogCategoryLabel,
   getPurposeLabel,
   getStatusLabel,
   getTypeLabel,
   slugifyText,
 } from '../utils/formatters';
+import {
+  BRAZILIAN_STATES,
+  COMMON_CITY_SUGGESTIONS,
+  inferStateForCity,
+} from '../utils/regionalPresence';
 
-type AdminTab = 'dashboard' | 'imoveis' | 'empreendimentos' | 'leads' | 'configuracoes';
+type AdminTab =
+  | 'dashboard'
+  | 'imoveis'
+  | 'empreendimentos'
+  | 'blog'
+  | 'leads'
+  | 'configuracoes';
 
 interface AuthStatusResponse {
   blobConfigured?: boolean;
@@ -155,9 +175,27 @@ const EMPTY_DEV_FORM: Omit<Development, 'id' | 'createdAt' | 'updatedAt'> = {
   videos: [],
 };
 
+function createEmptyBlogForm(authorName = 'Beatriz Luft'): Omit<BlogPost, 'id' | 'createdAt' | 'updatedAt'> {
+  return {
+    slug: '',
+    title: '',
+    subtitle: '',
+    category: 'mercado',
+    status: 'rascunho',
+    featured: false,
+    authorName,
+    publishedAt: new Date().toISOString().slice(0, 10),
+    readTimeMinutes: 4,
+    content: '',
+    images: [],
+    videos: [],
+  };
+}
+
 export function AdminPage() {
   const {
     settings,
+    regionalPresence,
     firebaseUser,
     authReady,
     adminToken,
@@ -199,6 +237,7 @@ export function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
   const [properties, setProperties] = useState<Property[]>([]);
   const [developments, setDevelopments] = useState<Development[]>([]);
+  const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loadingAdminData, setLoadingAdminData] = useState(false);
   const [adminBanner, setAdminBanner] = useState<string | null>(null);
@@ -218,6 +257,13 @@ export function AdminPage() {
   const [devFeaturesText, setDevFeaturesText] = useState('');
   const [savingDev, setSavingDev] = useState(false);
   const [confirmDeleteDevId, setConfirmDeleteDevId] = useState<string | null>(null);
+
+  // Blog Post Form State
+  const [editingPostId, setEditingPostId] = useState<string | undefined>(undefined);
+  const [showPostForm, setShowPostForm] = useState(false);
+  const [postForm, setPostForm] = useState(() => createEmptyBlogForm(settings.brokerName));
+  const [savingPost, setSavingPost] = useState(false);
+  const [confirmDeletePostId, setConfirmDeletePostId] = useState<string | null>(null);
 
   // Leads Filters
   const [leadSearch, setLeadSearch] = useState('');
@@ -261,14 +307,16 @@ export function AdminPage() {
     setLoadingAdminData(true);
     setPermissionDenied(false);
     try {
-      const [props, devs, leadRows, adminRows] = await Promise.all([
+      const [props, devs, postRows, leadRows, adminRows] = await Promise.all([
         fetchAllPropertiesAdmin(),
         fetchAllDevelopmentsAdmin(),
+        fetchAllBlogPostsAdmin().catch(() => [] as BlogPost[]),
         fetchAllLeadsAdmin(),
         fetchAuthorizedAdmins().catch(() => [] as AdminUserRecord[]),
       ]);
       setProperties(props);
       setDevelopments(devs);
+      setBlogPosts(postRows);
       setLeads(leadRows);
       setAuthorizedAdmins(adminRows);
     } catch (err) {
@@ -475,12 +523,19 @@ export function AdminPage() {
         propertyForm.slug.trim() ||
         slugifyText(`${propertyForm.title}-${propertyForm.code}`);
 
+      const nextCity = propertyForm.city.trim() || 'Porto Alegre';
+      const nextState = (propertyForm.state || inferStateForCity(nextCity) || 'RS')
+        .trim()
+        .toUpperCase()
+        .slice(0, 2);
+
       await savePropertyAdmin(
         {
           ...propertyForm,
+          city: nextCity,
+          state: nextState,
           status: nextStatus,
           slug: nextSlug,
-          state: propertyForm.city === 'Porto Alegre' ? 'RS' : 'SC',
           features: parsedFeatures,
         },
         editingPropertyId
@@ -615,11 +670,18 @@ export function AdminPage() {
         .split('\n')
         .map((line) => line.trim())
         .filter(Boolean);
+      const nextCity = devForm.city.trim() || 'Porto Alegre';
+      const nextState = (devForm.state || inferStateForCity(nextCity) || 'RS')
+        .trim()
+        .toUpperCase()
+        .slice(0, 2);
+
       await saveDevelopmentAdmin(
         {
           ...devForm,
+          city: nextCity,
+          state: nextState,
           slug: devForm.slug.trim() || slugifyText(devForm.title),
-          state: devForm.city === 'Porto Alegre' ? 'RS' : 'SC',
           features: parsedFeatures,
         },
         editingDevId
@@ -642,6 +704,100 @@ export function AdminPage() {
       await Promise.all([loadAdminCollections(), refreshPublicData()]);
     } catch (err) {
       setAdminBanner(err instanceof Error ? err.message : 'Erro ao excluir empreendimento.');
+    }
+  };
+
+  // Blog Post Actions
+  const openNewPost = () => {
+    setEditingPostId(undefined);
+    setPostForm(createEmptyBlogForm(settings.brokerName));
+    setShowPostForm(true);
+  };
+
+  const openEditPost = (post: BlogPost) => {
+    setEditingPostId(post.id);
+    setPostForm({
+      slug: post.slug,
+      title: post.title,
+      subtitle: post.subtitle,
+      category: post.category,
+      status: post.status,
+      featured: post.featured,
+      authorName: post.authorName,
+      publishedAt: post.publishedAt,
+      readTimeMinutes: post.readTimeMinutes,
+      content: post.content,
+      images: post.images,
+      videos: post.videos,
+    });
+    setShowPostForm(true);
+  };
+
+  const handleSavePost = async (
+    e: React.FormEvent,
+    overrideStatus?: BlogPostStatus
+  ) => {
+    e.preventDefault();
+    setSavingPost(true);
+    setAdminBanner(null);
+    try {
+      const nextStatus = overrideStatus || postForm.status;
+      const nextSlug = postForm.slug.trim() || slugifyText(postForm.title);
+      await saveBlogPostAdmin(
+        {
+          ...postForm,
+          status: nextStatus,
+          slug: nextSlug,
+        },
+        editingPostId
+      );
+      setShowPostForm(false);
+      setAdminBanner(
+        nextStatus === 'publicado'
+          ? 'Artigo publicado no blog com sucesso.'
+          : 'Artigo salvo no blog com sucesso.'
+      );
+      await Promise.all([loadAdminCollections(), refreshPublicData()]);
+    } catch (err) {
+      setAdminBanner(err instanceof Error ? err.message : 'Erro ao salvar artigo.');
+    } finally {
+      setSavingPost(false);
+    }
+  };
+
+  const handleQuickPostStatus = async (post: BlogPost, status: BlogPostStatus) => {
+    try {
+      await saveBlogPostAdmin(
+        {
+          slug: post.slug,
+          title: post.title,
+          subtitle: post.subtitle,
+          category: post.category,
+          status,
+          featured: post.featured,
+          authorName: post.authorName,
+          publishedAt: post.publishedAt,
+          readTimeMinutes: post.readTimeMinutes,
+          content: post.content,
+          images: post.images,
+          videos: post.videos,
+        },
+        post.id
+      );
+      await Promise.all([loadAdminCollections(), refreshPublicData()]);
+    } catch (err) {
+      setAdminBanner(err instanceof Error ? err.message : 'Erro ao atualizar artigo.');
+    }
+  };
+
+  const handleDeletePost = async (id: string) => {
+    try {
+      await deleteBlogPostAdmin(id);
+      setConfirmDeletePostId(null);
+      setAdminBanner('Artigo excluído do blog.');
+      await Promise.all([loadAdminCollections(), refreshPublicData()]);
+    } catch (err) {
+      setAdminBanner(err instanceof Error ? err.message : 'Erro ao excluir artigo.');
     }
   };
 
@@ -695,9 +851,11 @@ export function AdminPage() {
       sold: properties.filter((p) => p.status === 'vendido').length,
       rented: properties.filter((p) => p.status === 'alugado').length,
       developments: developments.length,
+      blogPosts: blogPosts.length,
+      publishedPosts: blogPosts.filter((p) => p.status === 'publicado').length,
       leads: leads.length,
     };
-  }, [properties, developments, leads]);
+  }, [properties, developments, blogPosts, leads]);
 
   // ============================================================================
   // LOGIN GATE
@@ -852,6 +1010,7 @@ export function AdminPage() {
     { id: 'dashboard', label: 'Visão geral', icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'imoveis', label: 'Imóveis', icon: <Home className="w-4 h-4" /> },
     { id: 'empreendimentos', label: 'Empreendimentos', icon: <Building2 className="w-4 h-4" /> },
+    { id: 'blog', label: 'Blog & Notícias', icon: <Newspaper className="w-4 h-4" /> },
     { id: 'leads', label: 'Leads', icon: <MessageSquare className="w-4 h-4" /> },
     { id: 'configuracoes', label: 'Configurações', icon: <Settings className="w-4 h-4" /> },
   ];
@@ -1030,20 +1189,33 @@ export function AdminPage() {
                 <p className="text-xs uppercase tracking-[0.2em] text-[#9A7B4F]">Resumo</p>
                 <h1 className="font-serif text-3xl md:text-4xl text-[#141517]">Visão geral</h1>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('imoveis');
-                  openNewProperty();
-                }}
-                className="min-h-[44px] px-6 rounded-full bg-[#141517] text-white text-xs uppercase tracking-[0.16em] inline-flex items-center gap-2 hover:bg-[#9A7B4F] transition-colors cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Cadastrar imóvel</span>
-              </button>
+              <div className="flex flex-wrap gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('blog');
+                    openNewPost();
+                  }}
+                  className="min-h-[44px] px-5 rounded-full border border-[#141517] text-[#141517] text-xs uppercase tracking-[0.16em] inline-flex items-center gap-2 hover:bg-[#141517] hover:text-white transition-colors cursor-pointer"
+                >
+                  <Newspaper className="w-4 h-4" />
+                  <span>Novo artigo</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('imoveis');
+                    openNewProperty();
+                  }}
+                  className="min-h-[44px] px-6 rounded-full bg-[#141517] text-white text-xs uppercase tracking-[0.16em] inline-flex items-center gap-2 hover:bg-[#9A7B4F] transition-colors cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Cadastrar imóvel</span>
+                </button>
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
               {[
                 { label: 'Imóveis cadastrados', value: stats.totalProperties },
                 { label: 'Publicados', value: stats.published },
@@ -1052,6 +1224,8 @@ export function AdminPage() {
                 { label: 'Vendidos', value: stats.sold },
                 { label: 'Alugados', value: stats.rented },
                 { label: 'Empreendimentos', value: stats.developments },
+                { label: 'Artigos no Blog', value: stats.blogPosts },
+                { label: 'Regiões ativas', value: regionalPresence.regions.length },
                 { label: 'Leads recebidos', value: stats.leads },
               ].map((kpi) => (
                 <div key={kpi.label} className="bg-white rounded-3xl border border-[#E5E2DA] p-5">
@@ -1063,6 +1237,27 @@ export function AdminPage() {
                   </p>
                 </div>
               ))}
+            </div>
+
+            <div className="bg-white rounded-3xl border border-[#E5E2DA] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.18em] text-[#9A7B4F]">
+                  Presença regional sincronizada automaticamente
+                </p>
+                <p className="font-serif text-2xl text-[#141517] mt-1">
+                  {regionalPresence.locationLabels.join(' · ')}
+                </p>
+                <p className="text-xs text-[#5E6066] mt-1">
+                  Cada novo imóvel ou empreendimento publicado em outra cidade atualiza todo o site, filtros e assistente automaticamente.
+                </p>
+              </div>
+              <Link
+                to="/blog"
+                className="min-h-[42px] px-5 rounded-full border border-[#E5E2DA] hover:border-[#141517] text-xs uppercase tracking-[0.14em] inline-flex items-center gap-1.5 shrink-0"
+              >
+                <span>Ver Blog público</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         )}
@@ -1216,25 +1411,46 @@ export function AdminPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div>
                     <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
                       Cidade *
                     </label>
-                    <select
+                    <input
+                      type="text"
+                      required
+                      list="admin-city-suggestions"
                       value={propertyForm.city}
+                      placeholder="Ex: Gramado, Balneário Camboriú..."
                       onChange={(e) => {
-                        const city = e.target.value as CityName;
+                        const city = e.target.value;
+                        const inferred = inferStateForCity(city);
                         setPropertyForm({
                           ...propertyForm,
                           city,
-                          state: city === 'Porto Alegre' ? 'RS' : 'SC',
+                          ...(inferred ? { state: inferred } : {}),
                         });
                       }}
                       className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm focus:border-[#141517] outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+                      Estado (UF) *
+                    </label>
+                    <select
+                      value={propertyForm.state}
+                      onChange={(e) =>
+                        setPropertyForm({ ...propertyForm, state: e.target.value })
+                      }
+                      className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm focus:border-[#141517] outline-none"
                     >
-                      <option value="Porto Alegre">Porto Alegre / RS</option>
-                      <option value="Florianópolis">Florianópolis / SC</option>
+                      {BRAZILIAN_STATES.map((st) => (
+                        <option key={st.code} value={st.code}>
+                          {st.code} — {st.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
@@ -1619,25 +1835,43 @@ export function AdminPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
                       Cidade *
                     </label>
-                    <select
+                    <input
+                      type="text"
+                      required
+                      list="admin-city-suggestions"
                       value={devForm.city}
+                      placeholder="Ex: Porto Alegre, Florianópolis, Gramado..."
                       onChange={(e) => {
-                        const city = e.target.value as CityName;
+                        const city = e.target.value;
+                        const inferred = inferStateForCity(city);
                         setDevForm({
                           ...devForm,
                           city,
-                          state: city === 'Porto Alegre' ? 'RS' : 'SC',
+                          ...(inferred ? { state: inferred } : {}),
                         });
                       }}
                       className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm focus:border-[#141517] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+                      Estado (UF) *
+                    </label>
+                    <select
+                      value={devForm.state}
+                      onChange={(e) => setDevForm({ ...devForm, state: e.target.value })}
+                      className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm focus:border-[#141517] outline-none"
                     >
-                      <option value="Porto Alegre">Porto Alegre / RS</option>
-                      <option value="Florianópolis">Florianópolis / SC</option>
+                      {BRAZILIAN_STATES.map((st) => (
+                        <option key={st.code} value={st.code}>
+                          {st.code} — {st.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
                   <div>
@@ -1791,6 +2025,380 @@ export function AdminPage() {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteDevId(dev.id)}
+                            className="h-10 px-4 rounded-full border border-[#E5E2DA] text-red-700 hover:bg-red-50 text-xs inline-flex items-center gap-1 transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Excluir</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 3B: BLOG & ARTIGOS */}
+        {activeTab === 'blog' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-[#9A7B4F]">
+                  Jornal Imobiliário & Notícias
+                </p>
+                <h1 className="font-serif text-3xl md:text-4xl text-[#141517]">
+                  Gerenciar Blog
+                </h1>
+              </div>
+              {!showPostForm && (
+                <button
+                  type="button"
+                  onClick={openNewPost}
+                  className="min-h-[44px] px-6 rounded-full bg-[#141517] text-white text-xs uppercase tracking-[0.16em] inline-flex items-center gap-2 hover:bg-[#9A7B4F] transition-colors cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Novo artigo</span>
+                </button>
+              )}
+            </div>
+
+            {showPostForm ? (
+              <form
+                onSubmit={(e) => void handleSavePost(e)}
+                className="bg-white rounded-3xl border border-[#E5E2DA] p-6 md:p-8 space-y-6"
+              >
+                <div className="flex items-center justify-between pb-4 border-b border-[#E5E2DA]">
+                  <h2 className="font-serif text-2xl text-[#141517]">
+                    {editingPostId ? 'Editar artigo ou notícia' : 'Publicar novo artigo'}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setShowPostForm(false)}
+                    className="min-h-[40px] px-5 rounded-full border border-[#E5E2DA] text-xs uppercase tracking-[0.14em] hover:border-[#141517] transition-colors cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="md:col-span-2">
+                    <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+                      Título da notícia ou artigo *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={postForm.title}
+                      onChange={(e) => setPostForm({ ...postForm, title: e.target.value })}
+                      placeholder="Ex: Panorama do mercado imobiliário de alto padrão em 2026"
+                      className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm focus:border-[#141517] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+                      Slug URL (opcional)
+                    </label>
+                    <input
+                      type="text"
+                      value={postForm.slug}
+                      onChange={(e) => setPostForm({ ...postForm, slug: e.target.value })}
+                      placeholder="gerado-automaticamente"
+                      className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm focus:border-[#141517] outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+                    Subtítulo / Resumo editorial
+                  </label>
+                  <input
+                    type="text"
+                    value={postForm.subtitle}
+                    onChange={(e) => setPostForm({ ...postForm, subtitle: e.target.value })}
+                    placeholder="Breve síntese exibida nos cards e na abertura da matéria"
+                    className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm focus:border-[#141517] outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+                      Categoria
+                    </label>
+                    <select
+                      value={postForm.category}
+                      onChange={(e) =>
+                        setPostForm({
+                          ...postForm,
+                          category: e.target.value as BlogPostCategory,
+                        })
+                      }
+                      className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm focus:border-[#141517] outline-none"
+                    >
+                      <option value="mercado">Mercado Imobiliário</option>
+                      <option value="noticias">Notícias & Região</option>
+                      <option value="guia">Guia do Comprador</option>
+                      <option value="arquitetura">Arquitetura & Design</option>
+                      <option value="investimento">Investimentos</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+                      Status
+                    </label>
+                    <select
+                      value={postForm.status}
+                      onChange={(e) =>
+                        setPostForm({
+                          ...postForm,
+                          status: e.target.value as BlogPostStatus,
+                        })
+                      }
+                      className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm focus:border-[#141517] outline-none"
+                    >
+                      <option value="rascunho">Rascunho</option>
+                      <option value="publicado">Publicado</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+                      Data de publicação
+                    </label>
+                    <input
+                      type="date"
+                      value={postForm.publishedAt}
+                      onChange={(e) =>
+                        setPostForm({ ...postForm, publishedAt: e.target.value })
+                      }
+                      className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm focus:border-[#141517] outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+                      Autor(a)
+                    </label>
+                    <input
+                      type="text"
+                      value={postForm.authorName}
+                      onChange={(e) =>
+                        setPostForm({ ...postForm, authorName: e.target.value })
+                      }
+                      className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm focus:border-[#141517] outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+                      Leitura (min)
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={60}
+                      value={postForm.readTimeMinutes}
+                      onChange={(e) =>
+                        setPostForm({
+                          ...postForm,
+                          readTimeMinutes: Math.max(1, Number(e.target.value) || 1),
+                        })
+                      }
+                      className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm tabular-nums focus:border-[#141517] outline-none"
+                    />
+                  </div>
+                </div>
+
+                <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={postForm.featured}
+                    onChange={(e) =>
+                      setPostForm({ ...postForm, featured: e.target.checked })
+                    }
+                    className="w-4 h-4 accent-[#141517]"
+                  />
+                  <span>Destacar como reportagem principal do Blog</span>
+                </label>
+
+                <div>
+                  <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+                    Texto completo do artigo *
+                  </label>
+                  <textarea
+                    rows={10}
+                    required
+                    value={postForm.content}
+                    onChange={(e) => setPostForm({ ...postForm, content: e.target.value })}
+                    placeholder={
+                      'Escreva sua matéria completa aqui.\n\nDica: use "## Subtítulo" para criar intertítulos e "> Citação" para destacar frases.'
+                    }
+                    className="w-full p-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm leading-relaxed focus:border-[#141517] outline-none resize-y"
+                  />
+                </div>
+
+                {/* Device Photos to Vercel Blob */}
+                <div className="pt-4 border-t border-[#E5E2DA]">
+                  <MultiMediaUploader
+                    label="Fotografias do artigo (anexadas direto do dispositivo na Vercel Blob)"
+                    folder="blog"
+                    items={postForm.images}
+                    onChange={(images) => setPostForm({ ...postForm, images })}
+                    adminToken={adminToken || ''}
+                    blobConfigured={Boolean(authStatus?.blobConfigured)}
+                    watermarkDefault={false}
+                    brandName={settings.brandName}
+                    logoUrl={settings.logoUrl}
+                  />
+                </div>
+
+                {/* Device Videos to Vercel Blob */}
+                <div className="pt-4 border-t border-[#E5E2DA]">
+                  <MultiMediaUploader
+                    label="Vídeos anexados do dispositivo (salvos direto na Vercel Blob)"
+                    folder="videos"
+                    accept="video/mp4,video/webm,video/quicktime,video/x-m4v"
+                    isVideo
+                    items={postForm.videos}
+                    onChange={(videos) => setPostForm({ ...postForm, videos })}
+                    adminToken={adminToken || ''}
+                    blobConfigured={Boolean(authStatus?.blobConfigured)}
+                  />
+                </div>
+
+                <div className="pt-5 border-t border-[#E5E2DA] flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    disabled={savingPost}
+                    onClick={(e) => void handleSavePost(e, 'rascunho')}
+                    className="min-h-[46px] px-6 rounded-full border border-[#141517] text-[#141517] text-xs uppercase tracking-[0.16em] cursor-pointer"
+                  >
+                    Salvar rascunho
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingPost}
+                    className="min-h-[46px] px-7 rounded-full bg-[#141517] text-white text-xs uppercase tracking-[0.16em] hover:bg-[#9A7B4F] transition-colors cursor-pointer"
+                  >
+                    {savingPost ? 'Salvando...' : 'Salvar artigo'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingPost}
+                    onClick={(e) => void handleSavePost(e, 'publicado')}
+                    className="min-h-[46px] px-7 rounded-full bg-[#9A7B4F] text-white text-xs uppercase tracking-[0.16em] cursor-pointer"
+                  >
+                    Salvar e publicar
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="space-y-4">
+                {blogPosts.length === 0 ? (
+                  <div className="bg-white rounded-3xl border border-[#E5E2DA] p-10 text-center">
+                    <p className="font-serif text-2xl">Nenhum artigo publicado ainda</p>
+                    <p className="text-sm text-[#5E6066] mt-2">
+                      Clique em "Novo artigo" para publicar notícias e matérias completas com fotos e vídeos do seu dispositivo.
+                    </p>
+                  </div>
+                ) : (
+                  blogPosts.map((post) => (
+                    <div
+                      key={post.id}
+                      className="bg-white rounded-3xl border border-[#E5E2DA] p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#9A7B4F]/50 transition-colors"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E6066]">
+                          <span className="text-[#9A7B4F] font-medium uppercase tracking-[0.14em]">
+                            {getBlogCategoryLabel(post.category)}
+                          </span>
+                          <span>·</span>
+                          <span>{formatDatePtBR(post.publishedAt)}</span>
+                          <span>·</span>
+                          <span className="text-[#141517] font-medium">
+                            {post.status === 'publicado' ? 'Publicado' : 'Rascunho'}
+                          </span>
+                          {post.images.length > 0 && (
+                            <>
+                              <span>·</span>
+                              <span>{post.images.length} fotos</span>
+                            </>
+                          )}
+                          {post.videos.length > 0 && (
+                            <>
+                              <span>·</span>
+                              <span className="inline-flex items-center gap-1">
+                                <Film className="w-3 h-3" />
+                                {post.videos.length}{' '}
+                                {post.videos.length === 1 ? 'vídeo' : 'vídeos'}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                        <h3 className="font-serif text-2xl text-[#141517]">{post.title}</h3>
+                        {post.subtitle && (
+                          <p className="text-sm text-[#5E6066] line-clamp-1">{post.subtitle}</p>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select
+                          aria-label="Status do artigo"
+                          value={post.status}
+                          onChange={(e) =>
+                            void handleQuickPostStatus(post, e.target.value as BlogPostStatus)
+                          }
+                          className="h-10 px-3.5 rounded-full bg-[#F8F7F4] border border-[#E5E2DA] text-xs outline-none"
+                        >
+                          <option value="rascunho">Rascunho</option>
+                          <option value="publicado">Publicado</option>
+                        </select>
+
+                        {post.status === 'publicado' && (
+                          <Link
+                            to={`/blog/${post.slug || post.id}`}
+                            target="_blank"
+                            className="h-10 px-4 rounded-full border border-[#E5E2DA] text-xs inline-flex items-center gap-1.5 hover:border-[#141517] transition-colors"
+                          >
+                            <span>Abrir</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </Link>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => openEditPost(post)}
+                          className="h-10 px-4 rounded-full border border-[#E5E2DA] text-xs inline-flex items-center gap-1.5 hover:border-[#141517] transition-colors cursor-pointer"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>Editar</span>
+                        </button>
+
+                        {confirmDeletePostId === post.id ? (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => void handleDeletePost(post.id)}
+                              className="h-10 px-4 rounded-full bg-red-700 text-white text-xs cursor-pointer"
+                            >
+                              Confirmar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeletePostId(null)}
+                              className="h-10 px-3.5 rounded-full border border-[#E5E2DA] text-xs cursor-pointer"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeletePostId(post.id)}
                             className="h-10 px-4 rounded-full border border-[#E5E2DA] text-red-700 hover:bg-red-50 text-xs inline-flex items-center gap-1 transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -2105,7 +2713,7 @@ export function AdminPage() {
               </div>
               <div>
                 <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
-                  Localidades (separadas por vírgula)
+                  Localidades padrão (usadas apenas se nenhum imóvel estiver publicado)
                 </label>
                 <input
                   type="text"
@@ -2113,6 +2721,9 @@ export function AdminPage() {
                   onChange={(e) => setLocationsText(e.target.value)}
                   className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm focus:border-[#141517] outline-none"
                 />
+                <p className="text-[11px] text-[#5E6066] mt-1">
+                  Atualmente detectado pelos imóveis publicados: {regionalPresence.locationLabels.join(' · ')}
+                </p>
               </div>
             </div>
 
@@ -2334,6 +2945,13 @@ export function AdminPage() {
             </form>
           </div>
         )}
+      <datalist id="admin-city-suggestions">
+        {COMMON_CITY_SUGGESTIONS.map((item) => (
+          <option key={`${item.city}-${item.state}`} value={item.city}>
+            {item.city} ({item.state})
+          </option>
+        ))}
+      </datalist>
       </main>
     </div>
   );

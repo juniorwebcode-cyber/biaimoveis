@@ -29,7 +29,7 @@ function normalizeText(raw: string): string {
 }
 
 export function VirtualAssistant() {
-  const { settings, properties, developments } = useApp();
+  const { settings, properties, developments, regionalPresence } = useApp();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -74,6 +74,17 @@ export function VirtualAssistant() {
     const publishedDevs = developments.filter((d) => d.status === 'publicado');
     const saleCount = publishedProps.filter((p) => p.purpose === 'venda').length;
     const rentCount = publishedProps.filter((p) => p.purpose === 'aluguel').length;
+    const regionSummary = regionalPresence.inlineSummary;
+
+    const matchedRegion = regionalPresence.regions.find((region) => {
+      const cityNorm = normalizeText(region.city);
+      const stateNorm = normalizeText(region.state);
+      if (q.includes(cityNorm)) return true;
+      if (cityNorm === 'porto alegre' && q.includes('poa')) return true;
+      if (cityNorm === 'florianopolis' && q.includes('floripa')) return true;
+      if (q.split(/\s+/).includes(stateNorm)) return true;
+      return region.neighborhoods.some((nb) => q.includes(normalizeText(nb)));
+    });
 
     if (
       q.includes('rede') ||
@@ -95,11 +106,46 @@ export function VirtualAssistant() {
       };
     }
 
+    if (matchedRegion) {
+      const counts: string[] = [];
+      if (matchedRegion.propertyCount > 0) {
+        counts.push(
+          `${matchedRegion.propertyCount} ${matchedRegion.propertyCount === 1 ? 'imóvel disponível' : 'imóveis disponíveis'}`
+        );
+      }
+      if (matchedRegion.developmentCount > 0) {
+        counts.push(
+          `${matchedRegion.developmentCount} ${matchedRegion.developmentCount === 1 ? 'empreendimento' : 'empreendimentos'}`
+        );
+      }
+      const neighText =
+        matchedRegion.neighborhoods.length > 0
+          ? ` com presença em ${matchedRegion.neighborhoods.slice(0, 4).join(', ')}`
+          : '';
+      const countText =
+        counts.length > 0
+          ? `Contamos atualmente com ${counts.join(' e ')} em ${matchedRegion.slashLabel}${neighText}.`
+          : `Atuamos em ${matchedRegion.slashLabel} com compra, venda e locação de imóveis selecionados.`;
+
+      return {
+        text: `${countText} Confira as opções no catálogo ou fale direto pelo WhatsApp.`,
+        links: [
+          {
+            label: `Imóveis em ${matchedRegion.city}`,
+            to: `/imoveis?cidade=${encodeURIComponent(matchedRegion.city)}`,
+            variant: 'primary',
+          },
+          { label: 'WhatsApp Oficial', href: whatsappUrl, variant: 'whatsapp' },
+          { label: 'Instagram', href: instagramUrl, variant: 'instagram' },
+        ],
+      };
+    }
+
     if (q.includes('compr') || q.includes('venda') || q.includes('invest')) {
       const info =
         saleCount > 0
-          ? `Temos ${saleCount} ${saleCount === 1 ? 'imóvel selecionado' : 'imóveis selecionados'} para compra em Porto Alegre/RS e Florianópolis/SC.`
-          : `${settings.brokerName} realiza curadoria personalizada para compra em Porto Alegre/RS e Florianópolis/SC.`;
+          ? `Temos ${saleCount} ${saleCount === 1 ? 'imóvel selecionado' : 'imóveis selecionados'} para compra em ${regionSummary}.`
+          : `${settings.brokerName} realiza atendimento personalizado para compra em ${regionSummary}.`;
       return {
         text: `${info} Você pode explorar a vitrine de compra ou falar direto pelo WhatsApp para receber opções sob medida e acompanhar novidades no Instagram.`,
         links: [
@@ -113,8 +159,8 @@ export function VirtualAssistant() {
     if (q.includes('alug') || q.includes('loca')) {
       const info =
         rentCount > 0
-          ? `Temos ${rentCount} ${rentCount === 1 ? 'opção disponível' : 'opções disponíveis'} para locação.`
-          : `Atendemos demandas personalizadas de locação residencial e comercial em Porto Alegre/RS e Florianópolis/SC.`;
+          ? `Temos ${rentCount} ${rentCount === 1 ? 'opção disponível' : 'opções disponíveis'} para locação em ${regionSummary}.`
+          : `Atendemos demandas personalizadas de locação residencial e comercial em ${regionSummary}.`;
       return {
         text: `${info} Veja os imóveis disponíveis ou chame no WhatsApp para agilizar seu atendimento.`,
         links: [
@@ -125,34 +171,17 @@ export function VirtualAssistant() {
       };
     }
 
-    if (q.includes('porto alegre') || q.includes('poa') || q.includes('rs')) {
+    if (q.includes('cidade') || q.includes('onde') || q.includes('regiao') || q.includes('local') || q.includes('praia')) {
+      const regionButtons: AssistantLink[] = regionalPresence.regions.slice(0, 3).map((region) => ({
+        label: region.slashLabel,
+        to: `/imoveis?cidade=${encodeURIComponent(region.city)}`,
+        variant: 'primary',
+      }));
       return {
-        text: `Atuamos em Porto Alegre/RS com venda e locação de apartamentos, casas, coberturas, terrenos e salas comerciais. Acompanhe também as novidades pelo nosso Instagram!`,
+        text: `Atualmente a ${settings.brandName} tem presença ativa em ${regionSummary}, tanto para compra quanto para locação. Escolha uma região abaixo ou acompanhe novidades no Instagram.`,
         links: [
-          { label: 'Imóveis em Porto Alegre', to: '/imoveis?cidade=Porto%20Alegre', variant: 'primary' },
-          { label: 'WhatsApp Oficial', href: whatsappUrl, variant: 'whatsapp' },
-          { label: 'Instagram', href: instagramUrl, variant: 'instagram' },
-        ],
-      };
-    }
-
-    if (q.includes('florian') || q.includes('floripa') || q.includes('sc') || q.includes('praia')) {
-      return {
-        text: `Em Florianópolis/SC, trabalhamos com venda e locação de imóveis residenciais, próximos à praia e empreendimentos selecionados. Confira o catálogo ou acompanhe no Instagram!`,
-        links: [
-          { label: 'Imóveis em Florianópolis', to: '/imoveis?cidade=Florian%C3%B3polis', variant: 'primary' },
-          { label: 'WhatsApp Oficial', href: whatsappUrl, variant: 'whatsapp' },
-          { label: 'Instagram', href: instagramUrl, variant: 'instagram' },
-        ],
-      };
-    }
-
-    if (q.includes('cidade') || q.includes('onde') || q.includes('regiao') || q.includes('local')) {
-      return {
-        text: `A ${settings.brandName} atende exclusivamente em ${settings.locations.join(' e ')}, tanto para compra quanto para locação. Siga nossas redes sociais para acompanhar oportunidades recentes.`,
-        links: [
-          { label: 'Porto Alegre/RS', to: '/imoveis?cidade=Porto%20Alegre', variant: 'primary' },
-          { label: 'Florianópolis/SC', to: '/imoveis?cidade=Florian%C3%B3polis', variant: 'primary' },
+          ...regionButtons,
+          { label: 'WhatsApp', href: whatsappUrl, variant: 'whatsapp' },
           { label: 'Instagram', href: instagramUrl, variant: 'instagram' },
         ],
       };
@@ -184,7 +213,7 @@ export function VirtualAssistant() {
         ? 'sala-comercial'
         : 'apartamento';
       return {
-        text: `Filtrei o catálogo para mostrar opções desse perfil em Porto Alegre e Florianópolis. Se preferir uma busca personalizada, fale direto pelo WhatsApp ou siga nosso Instagram.`,
+        text: `Filtrei o catálogo para mostrar opções desse perfil em ${regionSummary}. Se preferir uma busca personalizada, fale direto pelo WhatsApp ou siga nosso Instagram.`,
         links: [
           { label: 'Ver no Catálogo', to: `/imoveis?tipo=${tipo}`, variant: 'primary' },
           { label: 'WhatsApp Oficial', href: whatsappUrl, variant: 'whatsapp' },
@@ -205,7 +234,7 @@ export function VirtualAssistant() {
     }
 
     return {
-      text: `Posso ajudar com buscas de imóveis para compra e locação em Porto Alegre/RS e Florianópolis/SC. Para um atendimento direto e personalizado ou para acompanhar novidades, acesse nosso WhatsApp oficial ou Instagram (@bialuftimoveis) e Facebook (${settings.facebookName}).`,
+      text: `Posso ajudar com buscas de imóveis para compra e locação em ${regionSummary}. Para um atendimento direto e personalizado ou para acompanhar novidades, acesse nosso WhatsApp oficial ou Instagram (@bialuftimoveis) e Facebook (${settings.facebookName}).`,
       links: [
         { label: 'Falar no WhatsApp', href: whatsappUrl, variant: 'whatsapp' },
         { label: 'Seguir no Instagram', href: instagramUrl, variant: 'instagram' },

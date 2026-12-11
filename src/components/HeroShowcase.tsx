@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Property, SiteSettings } from '../types';
 import { buildWhatsAppUrl, formatCurrencyBRL, getPurposeLabel, getSafeHref } from '../utils/formatters';
+import { deriveRegionalPresence } from '../utils/regionalPresence';
 import { prefetchRoute } from '../App';
 
 interface HeroSlide {
@@ -32,9 +33,14 @@ export function HeroShowcase({ settings, properties }: HeroShowcaseProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
+  const regionalPresence = useMemo(
+    () => deriveRegionalPresence(properties, [], settings),
+    [properties, settings]
+  );
+
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
-    'Olá, Bia! Gostaria de conversar sobre imóveis em Porto Alegre ou Florianópolis.'
+    `Olá, Bia! Gostaria de conversar sobre imóveis em ${regionalPresence.inlineSummary}.`
   );
 
   // Build slides dynamically from registered published properties
@@ -296,7 +302,7 @@ export function HeroShowcase({ settings, properties }: HeroShowcaseProps) {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 lg:gap-10">
           <div className="max-w-3xl">
             <p className="text-xs uppercase tracking-[0.24em] text-[#D4B483] mb-4 sm:mb-5">
-              {settings.locations.join('  ·  ')}
+              {regionalPresence.locationLabels.join('  ·  ')}
             </p>
             <h1 className="font-serif text-[clamp(2.35rem,5vw,4.6rem)] leading-[1.06] text-white font-normal text-balance">
               {settings.heroTitle}

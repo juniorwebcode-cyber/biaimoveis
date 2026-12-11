@@ -17,7 +17,7 @@ import {
 
 export function PropertyDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { properties, settings } = useApp();
+  const { properties, settings, regionalPresence } = useApp();
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -72,7 +72,7 @@ export function PropertyDetailPage() {
           Este imóvel não está mais disponível
         </h1>
         <p className="text-sm text-[#5E6066] mt-3 max-w-md mx-auto">
-          Explore outras oportunidades selecionadas em Porto Alegre e Florianópolis no catálogo.
+          Explore outras oportunidades selecionadas em {regionalPresence.inlineSummary} no catálogo.
         </p>
         <Link
           to="/imoveis"

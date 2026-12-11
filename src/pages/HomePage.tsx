@@ -1,16 +1,21 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Compass } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Compass, Film } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PropertySearchBar } from '../components/PropertySearchBar';
 import { PropertyCard } from '../components/PropertyCard';
 import { LeadForm } from '../components/LeadForm';
 import { HeroShowcase } from '../components/HeroShowcase';
 import { ParallaxMedia, Reveal } from '../components/Reveal';
-import { buildWhatsAppUrl, getSafeHref } from '../utils/formatters';
+import {
+  buildWhatsAppUrl,
+  formatDatePtBR,
+  getBlogCategoryLabel,
+  getSafeHref,
+} from '../utils/formatters';
 
 export function HomePage() {
-  const { settings, properties, loadingPublic } = useApp();
+  const { settings, properties, blogPosts, regionalPresence, loadingPublic } = useApp();
 
   const featuredProperties = properties
     .filter((p) => p.featured && p.status !== 'rascunho')
@@ -20,9 +25,13 @@ export function HomePage() {
       ? featuredProperties
       : properties.filter((p) => p.status !== 'rascunho').slice(0, 6);
 
+  const publishedPosts = blogPosts
+    .filter((p) => p.status === 'publicado')
+    .slice(0, 3);
+
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
-    'Olá, Bia! Gostaria de conversar sobre imóveis em Porto Alegre ou Florianópolis.'
+    `Olá, Bia! Gostaria de conversar sobre imóveis em ${regionalPresence.inlineSummary}.`
   );
 
   const lifestyleCategories = [
@@ -56,7 +65,7 @@ export function HomePage() {
     },
     {
       title: 'Imóveis próximos à praia',
-      subtitle: 'Brisa costeira e ritmo tranquilo em Florianópolis',
+      subtitle: 'Brisa costeira, vista livre e ritmo tranquilo',
       to: '/imoveis?estilo=proximo-praia',
       image: '/src/assets/images/city_florianopolis_1796994318060.jpg',
       span: 'md:col-span-4',
@@ -71,8 +80,8 @@ export function HomePage() {
     },
     {
       num: '02',
-      title: 'Curadoria criteriosa',
-      text: 'Seleção enxuta e aderente em Porto Alegre e Florianópolis, evitando visitas dispersas e opções fora de perfil.',
+      title: 'Seleção criteriosa',
+      text: `Opções enxutas e aderentes em ${regionalPresence.inlineSummary}, evitando visitas dispersas e opções fora de perfil.`,
     },
     {
       num: '03',
@@ -87,13 +96,19 @@ export function HomePage() {
   ];
 
   const marqueeItems = [
-    'Porto Alegre · RS',
-    'Florianópolis · SC',
+    ...regionalPresence.regions.map((r) => r.dotLabel),
     'Compra e Locação',
-    'Curadoria Imobiliária',
+    'Consultoria Imobiliária',
     'Atendimento Personalizado',
     'Arquitetura Residencial',
   ];
+
+  const regionGridClass =
+    regionalPresence.regions.length === 1
+      ? 'grid grid-cols-1 gap-6 md:gap-8'
+      : regionalPresence.regions.length === 2 || regionalPresence.regions.length === 4
+      ? 'grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8'
+      : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8';
 
   return (
     <div className="bg-[#F8F7F4]">
@@ -113,7 +128,7 @@ export function HomePage() {
         <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
             <p className="text-xs uppercase tracking-[0.22em] text-[#9A7B4F] mb-3">
-              Curadoria por estilo de viver
+              Seleção por estilo de viver
             </p>
             <h2 className="font-serif text-3xl md:text-5xl text-[#141517] font-normal text-balance">
               Espaços desenhados para cada momento
@@ -159,7 +174,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* GPU MARQUEE RIBBON */}
+      {/* GPU MARQUEE RIBBON (automatically reflects live active regions) */}
       <div className="border-y border-[#E5E2DA] bg-white py-4 overflow-hidden select-none">
         <div className="animate-marquee flex items-center gap-10 text-xs uppercase tracking-[0.24em] text-[#5E6066]">
           {[...marqueeItems, ...marqueeItems, ...marqueeItems].map((item, idx) => (
@@ -220,14 +235,15 @@ export function HomePage() {
             <div className="rounded-3xl border border-[#E5E2DA] bg-[#F8F7F4] p-8 md:p-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
               <div className="max-w-xl">
                 <p className="text-xs uppercase tracking-[0.2em] text-[#9A7B4F] mb-2">
-                  Portfólio sob curadoria
+                  Portfólio selecionado
                 </p>
                 <h3 className="font-serif text-2xl md:text-3xl text-[#141517]">
                   Novos imóveis em preparação para o catálogo
                 </h3>
                 <p className="text-sm text-[#5E6066] mt-3 leading-relaxed">
-                  Beatriz Luft realiza buscas personalizadas para compra e locação em Porto Alegre e
-                  Florianópolis. Conte o perfil do imóvel desejado para receber opções sob medida.
+                  {settings.brokerName} realiza buscas personalizadas para compra e locação em{' '}
+                  {regionalPresence.inlineSummary}. Conte o perfil do imóvel desejado para receber
+                  opções sob medida.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 shrink-0">
@@ -354,85 +370,187 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 6. LOCATIONS: PORTO ALEGRE & FLORIANÓPOLIS */}
+      {/* 6. DYNAMIC REGIONAL PRESENCE (ADAPTS AUTOMATICALLY TO UPLOADED PROPERTIES) */}
       <section className="bg-[#0E1012] text-white py-20 md:py-28 cv-auto">
         <div className="max-w-[1440px] mx-auto px-5 md:px-10">
-          <Reveal className="mb-12">
-            <p className="text-xs uppercase tracking-[0.22em] text-[#D4B483] mb-3">
-              Presença regional
+          <Reveal className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <p className="text-xs uppercase tracking-[0.22em] text-[#D4B483] mb-3">
+                Presença regional
+              </p>
+              <h2 className="font-serif text-3xl md:text-5xl font-normal text-balance">
+                {regionalPresence.regions.length === 1
+                  ? `Atuação em ${regionalPresence.regions[0].dashLabel}`
+                  : regionalPresence.isDerivedFromListings
+                  ? `${regionalPresence.regions.length} endereços com imóveis ativos`
+                  : 'Onde nossos imóveis estão'}
+              </h2>
+            </div>
+            <p className="text-xs uppercase tracking-[0.18em] text-white/65">
+              {regionalPresence.statesSummary}
             </p>
-            <h2 className="font-serif text-3xl md:text-5xl font-normal">
-              Dois endereços, a mesma curadoria
-            </h2>
           </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-            <Reveal>
-              <Link
-                to="/imoveis?cidade=Porto%20Alegre"
-                className="group block relative aspect-[4/3] rounded-3xl overflow-hidden border border-white/10"
-              >
-                <ParallaxMedia
-                  src="/src/assets/images/city_porto_alegre_1796994317574.jpg"
-                  alt="Porto Alegre — RS"
-                  className="w-full h-full"
-                  fallbackTitle="Porto Alegre — RS"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-7 md:p-9 flex items-end justify-between gap-4">
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.2em] text-[#D4B483]">
-                      Rio Grande do Sul
-                    </p>
-                    <h3 className="font-serif text-3xl md:text-4xl text-white mt-1">
-                      Porto Alegre — RS
-                    </h3>
-                    <p className="text-sm text-white/75 mt-2">
-                      Explorar imóveis disponíveis na capital gaúcha
-                    </p>
-                  </div>
-                  <span className="w-11 h-11 rounded-full border border-white/40 bg-black/30 flex items-center justify-center group-hover:bg-white group-hover:text-[#141517] transition-all shrink-0">
-                    <ArrowUpRight className="w-4 h-4" />
-                  </span>
-                </div>
-              </Link>
-            </Reveal>
+          <div className={regionGridClass}>
+            {regionalPresence.regions.map((region, idx) => {
+              const neighborhoodPreview = region.neighborhoods.slice(0, 3).join(', ');
+              const subtitle =
+                region.totalCount > 0
+                  ? `${region.propertyCount > 0 ? `${region.propertyCount} ${region.propertyCount === 1 ? 'imóvel' : 'imóveis'}` : ''}${
+                      region.propertyCount > 0 && region.developmentCount > 0 ? ' · ' : ''
+                    }${
+                      region.developmentCount > 0
+                        ? `${region.developmentCount} ${region.developmentCount === 1 ? 'empreendimento' : 'empreendimentos'}`
+                        : ''
+                    }${neighborhoodPreview ? ` — ${neighborhoodPreview}` : ''}`
+                  : `Explorar imóveis disponíveis em ${region.city}`;
 
-            <Reveal delay={0.06}>
-              <Link
-                to="/imoveis?cidade=Florian%C3%B3polis"
-                className="group block relative aspect-[4/3] rounded-3xl overflow-hidden border border-white/10"
-              >
-                <ParallaxMedia
-                  src="/src/assets/images/city_florianopolis_1796994318060.jpg"
-                  alt="Florianópolis — SC"
-                  className="w-full h-full"
-                  fallbackTitle="Florianópolis — SC"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-7 md:p-9 flex items-end justify-between gap-4">
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.2em] text-[#D4B483]">
-                      Santa Catarina
-                    </p>
-                    <h3 className="font-serif text-3xl md:text-4xl text-white mt-1">
-                      Florianópolis — SC
-                    </h3>
-                    <p className="text-sm text-white/75 mt-2">
-                      Explorar imóveis disponíveis na ilha e litoral
-                    </p>
-                  </div>
-                  <span className="w-11 h-11 rounded-full border border-white/40 bg-black/30 flex items-center justify-center group-hover:bg-white group-hover:text-[#141517] transition-all shrink-0">
-                    <ArrowUpRight className="w-4 h-4" />
-                  </span>
-                </div>
-              </Link>
-            </Reveal>
+              return (
+                <Reveal key={region.key} delay={idx * 0.05}>
+                  <Link
+                    to={`/imoveis?cidade=${encodeURIComponent(region.city)}`}
+                    className={`group block relative rounded-3xl overflow-hidden border border-white/10 ${
+                      regionalPresence.regions.length === 1
+                        ? 'aspect-[16/9] max-h-[540px]'
+                        : 'aspect-[4/3]'
+                    }`}
+                  >
+                    <ParallaxMedia
+                      src={region.coverImage}
+                      alt={region.dashLabel}
+                      className="w-full h-full"
+                      fallbackTitle={region.dashLabel}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-7 md:p-9 flex items-end justify-between gap-4">
+                      <div>
+                        <p className="text-xs uppercase tracking-[0.2em] text-[#D4B483]">
+                          {region.stateFullName}
+                        </p>
+                        <h3 className="font-serif text-3xl md:text-4xl text-white mt-1">
+                          {region.dashLabel}
+                        </h3>
+                        <p className="text-sm text-white/80 mt-2 line-clamp-2">{subtitle}</p>
+                      </div>
+                      <span className="w-11 h-11 rounded-full border border-white/40 bg-black/30 flex items-center justify-center group-hover:bg-white group-hover:text-[#141517] transition-all shrink-0">
+                        <ArrowUpRight className="w-4 h-4" />
+                      </span>
+                    </div>
+                  </Link>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 7. PERSONALIZED SERVICE / CONTACT */}
+      {/* 7. BLOG & ARTICLES SHOWCASE (SHOWN AUTOMATICALLY WHEN ARTICLES EXIST) */}
+      {publishedPosts.length > 0 && (
+        <section className="bg-white border-b border-[#E5E2DA] py-20 md:py-24 cv-auto">
+          <div className="max-w-[1440px] mx-auto px-5 md:px-10">
+            <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+              <div>
+                <p className="text-xs uppercase tracking-[0.22em] text-[#9A7B4F] mb-3">
+                  Blog &amp; Notícias
+                </p>
+                <h2 className="font-serif text-3xl md:text-5xl text-[#141517] font-normal">
+                  Jornal Imobiliário
+                </h2>
+              </div>
+              <Link
+                to="/blog"
+                className="min-h-[44px] px-5 py-2.5 rounded-full border border-[#E5E2DA] bg-[#F8F7F4] text-xs uppercase tracking-[0.16em] text-[#141517] hover:border-[#141517] inline-flex items-center gap-2 w-fit transition-colors"
+              >
+                <span>Ver todos os artigos</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </Reveal>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+              {publishedPosts.map((post, idx) => {
+                const cover =
+                  post.images?.find((i) => i.isCover) ||
+                  [...(post.images || [])].sort((a, b) => a.order - b.order)[0];
+                return (
+                  <Reveal key={post.id} delay={idx * 0.05}>
+                    <Link
+                      to={`/blog/${post.slug || post.id}`}
+                      className="group h-full flex flex-col bg-[#F8F7F4] rounded-3xl border border-[#E5E2DA] overflow-hidden hover:border-[#9A7B4F]/60 transition-colors"
+                    >
+                      <div className="aspect-[16/10] bg-[#141517] overflow-hidden relative">
+                        {cover?.url ? (
+                          <img
+                            src={getSafeHref(cover.url)}
+                            alt={post.title}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          />
+                        ) : post.videos?.length > 0 ? (
+                          <video
+                            src={getSafeHref(post.videos[0].url)}
+                            muted
+                            playsInline
+                            preload="metadata"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center p-6 text-center">
+                            <span className="font-serif text-xl text-white/75">
+                              {settings.brandName}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E6066]">
+                            <span className="text-[#9A7B4F] uppercase tracking-[0.14em] font-medium">
+                              {getBlogCategoryLabel(post.category)}
+                            </span>
+                            {post.publishedAt && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="tabular-nums">
+                                  {formatDatePtBR(post.publishedAt)}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                          <h3 className="font-serif text-2xl text-[#141517] mt-2.5 group-hover:text-[#9A7B4F] transition-colors">
+                            {post.title}
+                          </h3>
+                          {post.subtitle && (
+                            <p className="text-sm text-[#5E6066] mt-2 line-clamp-2 leading-relaxed">
+                              {post.subtitle}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex items-center justify-between pt-3 border-t border-[#E5E2DA] text-xs">
+                          <span className="text-[#5E6066] inline-flex items-center gap-1.5">
+                            {post.videos?.length > 0 && (
+                              <>
+                                <Film className="w-3.5 h-3.5 text-[#9A7B4F]" />
+                                <span>Com vídeo</span>
+                              </>
+                            )}
+                          </span>
+                          <span className="uppercase tracking-[0.14em] text-[#141517] group-hover:text-[#9A7B4F] inline-flex items-center gap-1 font-medium">
+                            <span>Ler</span>
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 8. PERSONALIZED SERVICE / CONTACT */}
       <section className="max-w-[1440px] mx-auto px-5 md:px-10 py-20 md:py-28 cv-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           <Reveal className="lg:col-span-5">
@@ -443,8 +561,8 @@ export function HomePage() {
               Vamos encontrar o endereço ideal para o seu próximo capítulo
             </h2>
             <p className="mt-5 text-sm md:text-base text-[#5E6066] leading-relaxed">
-              Compartilhe o que você busca para compra ou locação em Porto Alegre ou Florianópolis.
-              Você também pode iniciar uma conversa direta pelo WhatsApp.
+              Compartilhe o que você busca para compra ou locação em {regionalPresence.inlineSummary}
+              . Você também pode iniciar uma conversa direta pelo WhatsApp.
             </p>
             <div className="mt-8 pt-6 border-t border-[#E5E2DA] space-y-2 text-sm text-[#5E6066]">
               <p>
@@ -453,7 +571,7 @@ export function HomePage() {
               </p>
               <p>
                 <strong className="font-medium text-[#141517]">Localidades:</strong>{' '}
-                {settings.locations.join(' e ')}
+                {regionalPresence.inlineSummary}
               </p>
               <p>
                 <strong className="font-medium text-[#141517]">Serviços:</strong> Venda e locação

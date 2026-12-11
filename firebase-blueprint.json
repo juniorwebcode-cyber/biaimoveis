@@ -25,8 +25,8 @@
         "status": { "type": "string", "enum": ["rascunho", "publicado", "reservado", "vendido", "alugado"] },
         "featured": { "type": "boolean" },
         "price": { "type": "number" },
-        "city": { "type": "string", "enum": ["Porto Alegre", "Florianópolis"] },
-        "state": { "type": "string", "enum": ["RS", "SC"] },
+        "city": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 4 },
         "neighborhood": { "type": "string", "minLength": 2, "maxLength": 100 },
         "address": { "type": "string", "maxLength": 200 },
         "showAddress": { "type": "boolean" },
@@ -79,8 +79,8 @@
         "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
         "title": { "type": "string", "minLength": 3, "maxLength": 160 },
         "status": { "type": "string", "enum": ["rascunho", "publicado"] },
-        "city": { "type": "string", "enum": ["Porto Alegre", "Florianópolis"] },
-        "state": { "type": "string", "enum": ["RS", "SC"] },
+        "city": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 4 },
         "neighborhood": { "type": "string", "minLength": 2, "maxLength": 100 },
         "description": { "type": "string", "maxLength": 8000 },
         "additionalInfo": { "type": "string", "maxLength": 4000 },
@@ -190,6 +190,43 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["email", "role", "createdAt"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Notícia ou artigo editorial publicado no blog com fotos e vídeos armazenados no Vercel Blob.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "subtitle": { "type": "string", "maxLength": 320 },
+        "category": { "type": "string", "enum": ["mercado", "arquitetura", "lifestyle", "lancamentos", "guia"] },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["rascunho", "publicado"] },
+        "featured": { "type": "boolean" },
+        "publishedAt": { "type": "string", "maxLength": 32 },
+        "readTimeMinutes": { "type": "number" },
+        "content": { "type": "string", "minLength": 10, "maxLength": 20000 },
+        "images": { "type": "array" },
+        "videos": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "title",
+        "subtitle",
+        "category",
+        "authorName",
+        "status",
+        "featured",
+        "publishedAt",
+        "readTimeMinutes",
+        "content",
+        "images",
+        "videos",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -212,6 +249,10 @@
     "/admins/{userId}": {
       "schema": { "$ref": "#/entities/AdminUser" },
       "description": "Lista de administradores autorizados."
+    },
+    "/blog_posts/{postId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Notícias e artigos publicados no blog institucional com fotos e vídeos."
     }
   }
 }

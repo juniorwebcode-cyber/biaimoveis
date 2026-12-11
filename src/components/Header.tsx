@@ -50,6 +50,7 @@ export function Header() {
     { to: '/alugar', label: 'Alugar' },
     { to: '/imoveis', label: 'Catálogo' },
     { to: '/empreendimentos', label: 'Empreendimentos' },
+    { to: '/blog', label: 'Blog' },
     { to: '/sobre', label: 'Sobre' },
   ];
 

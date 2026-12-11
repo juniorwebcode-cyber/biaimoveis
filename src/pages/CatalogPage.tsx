@@ -13,7 +13,7 @@ export function CatalogPage({
 }: {
   forcedPurpose?: PropertyPurpose;
 }) {
-  const { properties, loadingPublic, publicError, settings, refreshPublicData } = useApp();
+  const { properties, loadingPublic, publicError, settings, regionalPresence, refreshPublicData } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -185,8 +185,15 @@ export function CatalogPage({
           className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm"
         >
           <option value="">Todas as cidades</option>
-          <option value="Porto Alegre">Porto Alegre / RS</option>
-          <option value="Florianópolis">Florianópolis / SC</option>
+          {regionalPresence.regions.map((region) => (
+            <option key={region.key} value={region.city}>
+              {region.slashLabel}
+            </option>
+          ))}
+          {city &&
+            !regionalPresence.regions.some(
+              (r) => r.city.toLowerCase() === city.toLowerCase()
+            ) && <option value={city}>{city}</option>}
         </select>
       </div>
 
@@ -196,11 +203,17 @@ export function CatalogPage({
         </label>
         <input
           type="text"
+          list="catalog-neighborhoods"
           value={neighborhood}
           onChange={(e) => updateParam('bairro', e.target.value)}
           placeholder="Digite o bairro"
           className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm"
         />
+        <datalist id="catalog-neighborhoods">
+          {regionalPresence.neighborhoodSuggestions.map((b) => (
+            <option key={b} value={b} />
+          ))}
+        </datalist>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -360,7 +373,7 @@ export function CatalogPage({
         <div className="pb-10 border-b border-[#E5E2DA] flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <p className="text-xs uppercase tracking-[0.22em] text-[#9A7B4F] mb-3">
-              Porto Alegre · Florianópolis
+              {regionalPresence.regions.map((r) => r.city).join(' · ')}
             </p>
             <h1 className="font-serif text-4xl md:text-6xl text-[#141517] font-normal">
               {pageTitle}
@@ -448,8 +461,8 @@ export function CatalogPage({
                   Nenhum imóvel encontrado com os filtros atuais
                 </h2>
                 <p className="text-sm text-[#5E6066] mt-3 max-w-xl leading-relaxed">
-                  Ajuste os filtros ou fale diretamente com Beatriz Luft para uma curadoria
-                  personalizada em Porto Alegre e Florianópolis.
+                  Ajuste os filtros ou fale diretamente com {settings.brokerName} para um atendimento
+                  personalizado em {regionalPresence.inlineSummary}.
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <button

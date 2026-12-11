@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 
 interface CinematicIntroProps {
   forceOpen?: boolean;
@@ -13,6 +14,7 @@ interface CinematicIntroProps {
  * (zero enclosing square, box, or circle).
  */
 export function CinematicIntro({ forceOpen = false, onComplete }: CinematicIntroProps) {
+  const { regionalPresence } = useApp();
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
@@ -242,7 +244,7 @@ export function CinematicIntro({ forceOpen = false, onComplete }: CinematicIntro
               Imóveis
             </p>
             <p className="text-[11px] md:text-xs tracking-[0.3em] text-white/60 uppercase mt-1">
-              Porto Alegre · Florianópolis
+              {regionalPresence.locationLabels.slice(0, 3).join(' · ')}
             </p>
           </div>
         </div>

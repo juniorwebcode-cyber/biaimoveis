@@ -6,11 +6,11 @@ import { Reveal } from '../components/Reveal';
 import { buildWhatsAppUrl, getSafeHref } from '../utils/formatters';
 
 export function DevelopmentsPage() {
-  const { developments, loadingPublic, settings } = useApp();
+  const { developments, loadingPublic, settings, regionalPresence } = useApp();
   const published = developments.filter((d) => d.status === 'publicado');
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
-    'Olá, Bia! Gostaria de receber informações sobre empreendimentos em Porto Alegre e Florianópolis.'
+    `Olá, Bia! Gostaria de receber informações sobre empreendimentos em ${regionalPresence.inlineSummary}.`
   );
 
   return (
@@ -24,7 +24,7 @@ export function DevelopmentsPage() {
             Empreendimentos
           </h1>
           <p className="mt-4 text-sm md:text-base text-[#5E6066] leading-relaxed">
-            Projetos residenciais e comerciais selecionados em Porto Alegre e Florianópolis, com
+            Projetos residenciais e comerciais selecionados em {regionalPresence.inlineSummary}, com
             plantas, galerias e informações completas.
           </p>
         </div>
@@ -47,7 +47,7 @@ export function DevelopmentsPage() {
                 </h2>
                 <p className="text-sm text-[#5E6066] mt-3 leading-relaxed">
                   Consulte Beatriz Luft para conhecer projetos disponíveis de acordo com o seu
-                  perfil em Porto Alegre ou Florianópolis.
+                  perfil em {regionalPresence.inlineSummary}.
                 </p>
               </div>
               <a

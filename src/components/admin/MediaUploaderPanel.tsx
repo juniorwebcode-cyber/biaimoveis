@@ -38,7 +38,7 @@ export function MultiMediaUploader({
   logoUrl,
 }: {
   label: string;
-  folder: 'imoveis' | 'empreendimentos' | 'plantas' | 'videos';
+  folder: 'imoveis' | 'empreendimentos' | 'plantas' | 'videos' | 'blog';
   items: MediaItem[];
   onChange: (next: MediaItem[]) => void;
   adminToken: string;

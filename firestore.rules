@@ -86,8 +86,8 @@ service cloud.firestore {
       data.status in ['rascunho', 'publicado', 'reservado', 'vendido', 'alugado'] &&
       data.featured is bool &&
       data.price is number && data.price >= 0 &&
-      data.city in ['Porto Alegre', 'Florianópolis'] &&
-      data.state in ['RS', 'SC'] &&
+      isValidString(data.city, 2, 100) &&
+      isValidString(data.state, 2, 4) &&
       isValidString(data.neighborhood, 2, 100) &&
       isValidString(data.address, 0, 200) &&
       data.showAddress is bool &&
@@ -120,8 +120,8 @@ service cloud.firestore {
       data.slug.matches('^[a-z0-9\\-]+$') &&
       isValidString(data.title, 3, 160) &&
       data.status in ['rascunho', 'publicado'] &&
-      data.city in ['Porto Alegre', 'Florianópolis'] &&
-      data.state in ['RS', 'SC'] &&
+      isValidString(data.city, 2, 100) &&
+      isValidString(data.state, 2, 4) &&
       isValidString(data.neighborhood, 2, 100) &&
       isValidString(data.description, 0, 8000) &&
       isValidString(data.additionalInfo, 0, 4000) &&
@@ -195,6 +195,34 @@ service cloud.firestore {
         isValidString(data.email, 5, 160) &&
         data.role == 'admin' &&
         data.createdAt is timestamp;
+    }
+
+    function isValidBlogPost(data) {
+      return data.keys().hasAll([
+        'slug', 'title', 'subtitle', 'category', 'authorName',
+        'status', 'featured', 'publishedAt', 'readTimeMinutes',
+        'content', 'images', 'videos', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'slug', 'title', 'subtitle', 'category', 'authorName',
+        'status', 'featured', 'publishedAt', 'readTimeMinutes',
+        'content', 'images', 'videos', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidString(data.slug, 2, 140) &&
+      data.slug.matches('^[a-z0-9\\-]+$') &&
+      isValidString(data.title, 3, 180) &&
+      isValidString(data.subtitle, 0, 320) &&
+      data.category in ['mercado', 'arquitetura', 'lifestyle', 'lancamentos', 'guia'] &&
+      isValidString(data.authorName, 2, 100) &&
+      data.status in ['rascunho', 'publicado'] &&
+      data.featured is bool &&
+      isValidString(data.publishedAt, 0, 32) &&
+      data.readTimeMinutes is number && data.readTimeMinutes >= 1 && data.readTimeMinutes <= 120 &&
+      isValidString(data.content, 10, 20000) &&
+      isValidMediaArray(data.images, 40) &&
+      isValidMediaArray(data.videos, 10) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
     }
 
     // Properties Collection
@@ -315,6 +343,34 @@ service cloud.firestore {
         isAdmin();
       allow update: if false;
       allow delete: if isSignedIn() && isValidId(userId) && isAdmin();
+    }
+
+    // Blog Posts Collection
+    match /blog_posts/{postId} {
+      allow get: if isValidId(postId) && (
+        resource == null ||
+        existing().status == 'publicado' ||
+        isAdmin()
+      );
+      allow list: if existing().status == 'publicado' || isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(postId) &&
+        isValidBlogPost(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(postId) &&
+        isValidBlogPost(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'title', 'subtitle', 'category', 'authorName',
+          'status', 'featured', 'publishedAt', 'readTimeMinutes',
+          'content', 'images', 'videos', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(postId) && isAdmin();
     }
   }
 }

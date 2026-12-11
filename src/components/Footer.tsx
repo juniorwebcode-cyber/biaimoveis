@@ -6,7 +6,7 @@ import { buildWhatsAppUrl, getSafeHref } from '../utils/formatters';
 import { BrandLogo } from './BrandLogo';
 
 export function Footer({ onReplayIntro }: { onReplayIntro?: () => void }) {
-  const { settings } = useApp();
+  const { settings, regionalPresence } = useApp();
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
     'Olá, Bia! Gostaria de conversar sobre imóveis.'
@@ -39,7 +39,7 @@ export function Footer({ onReplayIntro }: { onReplayIntro?: () => void }) {
               </p>
             </div>
             <div className="text-xs uppercase tracking-[0.18em] text-[#D4B483]">
-              {settings.locations.join('  ·  ')}
+              {regionalPresence.locationLabels.join('  ·  ')}
             </div>
           </div>
 
@@ -65,6 +65,11 @@ export function Footer({ onReplayIntro }: { onReplayIntro?: () => void }) {
               <li>
                 <Link to="/empreendimentos" className="hover:text-white transition-colors">
                   Empreendimentos
+                </Link>
+              </li>
+              <li>
+                <Link to="/blog" className="hover:text-white transition-colors">
+                  Blog &amp; Notícias
                 </Link>
               </li>
               <li>
@@ -111,7 +116,7 @@ export function Footer({ onReplayIntro }: { onReplayIntro?: () => void }) {
             <div className="space-y-1.5 text-sm text-white/70 pt-1">
               <p>Facebook: {settings.facebookName}</p>
               <p className="text-xs text-white/50">
-                Venda e locação de imóveis em {settings.locations.join(' e ')}.
+                Venda e locação de imóveis em {regionalPresence.inlineSummary}.
               </p>
             </div>
           </div>

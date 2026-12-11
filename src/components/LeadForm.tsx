@@ -15,7 +15,7 @@ export function LeadForm({
   propertyTitle?: string;
   compact?: boolean;
 }) {
-  const { settings } = useApp();
+  const { settings, regionalPresence } = useApp();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -190,7 +190,7 @@ export function LeadForm({
           maxLength={2000}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Conte o que você procura em Porto Alegre ou Florianópolis..."
+          placeholder={`Conte o que você procura em ${regionalPresence.inlineSummary}...`}
           className="w-full p-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm text-[#141517] focus:outline-none focus:border-[#9A7B4F] resize-y"
         />
       </div>

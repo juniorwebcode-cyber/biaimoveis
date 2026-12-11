@@ -7,10 +7,10 @@ import { buildWhatsAppUrl, getSafeHref } from '../utils/formatters';
  * Official Instagram icon & Official WhatsApp icon (rounded-full, 60fps CSS transitions).
  */
 export function FloatingWhatsApp() {
-  const { settings } = useApp();
+  const { settings, regionalPresence } = useApp();
   const whatsappHref = buildWhatsAppUrl(
     settings.whatsappNumber,
-    'Olá, Bia! Gostaria de conversar sobre imóveis em Porto Alegre ou Florianópolis.'
+    `Olá, Bia! Gostaria de conversar sobre imóveis em ${regionalPresence.inlineSummary}.`
   );
   const instagramHref = getSafeHref(
     settings.instagramUrl || 'https://www.instagram.com/bialuftimoveis/'

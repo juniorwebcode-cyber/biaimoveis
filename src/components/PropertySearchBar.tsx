@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 import type { CityName, PropertyPurpose, PropertyType } from '../types';
 
 export function PropertySearchBar({
@@ -10,6 +11,7 @@ export function PropertySearchBar({
   initialPurpose?: PropertyPurpose | '';
   className?: string;
 }) {
+  const { regionalPresence } = useApp();
   const navigate = useNavigate();
   const [purpose, setPurpose] = useState<PropertyPurpose | ''>(initialPurpose || 'venda');
   const [type, setType] = useState<PropertyType | ''>('');
@@ -108,8 +110,11 @@ export function PropertySearchBar({
             className="w-full h-12 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm text-[#141517] focus:outline-none focus:border-[#9A7B4F]"
           >
             <option value="">Todas as cidades</option>
-            <option value="Porto Alegre">Porto Alegre / RS</option>
-            <option value="Florianópolis">Florianópolis / SC</option>
+            {regionalPresence.regions.map((region) => (
+              <option key={region.key} value={region.city}>
+                {region.slashLabel}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -119,11 +124,21 @@ export function PropertySearchBar({
           </label>
           <input
             type="text"
+            list="search-neighborhoods"
             value={neighborhood}
             onChange={(e) => setNeighborhood(e.target.value)}
-            placeholder="Ex: Moinhos, Jurerê..."
+            placeholder={
+              regionalPresence.neighborhoodSuggestions[0]
+                ? `Ex: ${regionalPresence.neighborhoodSuggestions.slice(0, 2).join(', ')}...`
+                : 'Digite o bairro...'
+            }
             className="w-full h-12 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm text-[#141517] placeholder:text-[#5E6066]/60 focus:outline-none focus:border-[#9A7B4F]"
           />
+          <datalist id="search-neighborhoods">
+            {regionalPresence.neighborhoodSuggestions.map((b) => (
+              <option key={b} value={b} />
+            ))}
+          </datalist>
         </div>
 
         <div>

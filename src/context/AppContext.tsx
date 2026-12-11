@@ -1,24 +1,31 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
+  fetchPublicBlogPosts,
   fetchPublicDevelopments,
   fetchPublicProperties,
   fetchSiteSettings,
 } from '../services/firestoreService';
 import {
   DEFAULT_SITE_SETTINGS,
+  type BlogPost,
   type Development,
   type Property,
   type SiteSettings,
 } from '../types';
+import {
+  deriveRegionalPresence,
+  type RegionalPresenceSummary,
+} from '../utils/regionalPresence';
 
-const PUBLIC_CACHE_KEY = 'bia_luft_public_cache_v3';
+const PUBLIC_CACHE_KEY = 'bia_luft_public_cache_v4';
 const CACHE_TTL_MS = 1000 * 60 * 60 * 24; // 24 hours stale-while-revalidate
 
 interface CachedPublicSnapshot {
   settings: SiteSettings;
   properties: Property[];
   developments: Development[];
+  blogPosts: BlogPost[];
   ts: number;
 }
 
@@ -42,6 +49,8 @@ interface AppContextValue {
   settings: SiteSettings;
   properties: Property[];
   developments: Development[];
+  blogPosts: BlogPost[];
+  regionalPresence: RegionalPresenceSummary;
   loadingPublic: boolean;
   publicError: string | null;
   firebaseUser: User | null;
@@ -70,6 +79,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [developments, setDevelopments] = useState<Development[]>(
     initialCache?.developments ?? []
   );
+  const [blogPosts, setBlogPosts] = useState<BlogPost[]>(initialCache?.blogPosts ?? []);
   const [loadingPublic, setLoadingPublic] = useState(!initialCache);
   const [publicError, setPublicError] = useState<string | null>(null);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
@@ -78,6 +88,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const authUnsubRef = useRef<(() => void) | null>(null);
   const authStartedRef = useRef(false);
+
+  const regionalPresence = useMemo(
+    () => deriveRegionalPresence(properties, developments, settings),
+    [properties, developments, settings]
+  );
 
   // Lazy-loads Firebase Auth only when visiting /admin or invoking auth
   const ensureAdminAuth = useCallback(() => {
@@ -109,14 +124,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const refreshPublicData = useCallback(async () => {
     setPublicError(null);
     try {
-      const [loadedSettings, loadedProperties, loadedDevelopments] = await Promise.all([
-        fetchSiteSettings(),
-        fetchPublicProperties(120),
-        fetchPublicDevelopments(60),
-      ]);
+      const [loadedSettings, loadedProperties, loadedDevelopments, loadedBlogPosts] =
+        await Promise.all([
+          fetchSiteSettings(),
+          fetchPublicProperties(120),
+          fetchPublicDevelopments(60),
+          fetchPublicBlogPosts(60).catch(() => [] as BlogPost[]),
+        ]);
       setSettings(loadedSettings);
       setProperties(loadedProperties);
       setDevelopments(loadedDevelopments);
+      setBlogPosts(loadedBlogPosts);
 
       try {
         localStorage.setItem(
@@ -125,6 +143,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             settings: loadedSettings,
             properties: loadedProperties,
             developments: loadedDevelopments,
+            blogPosts: loadedBlogPosts,
             ts: Date.now(),
           })
         );
@@ -151,13 +170,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     void refreshPublicData();
   }, [refreshPublicData]);
 
-  const signInWithEmail = useCallback(async (email: string, password: string) => {
-    ensureAdminAuth();
-    const mod = await import('../firebaseAuth');
-    const { user, token } = await mod.loginAdminWithEmail(email, password);
-    setFirebaseUser(user);
-    setAdminToken(token);
-  }, [ensureAdminAuth]);
+  const signInWithEmail = useCallback(
+    async (email: string, password: string) => {
+      ensureAdminAuth();
+      const mod = await import('../firebaseAuth');
+      const { user, token } = await mod.loginAdminWithEmail(email, password);
+      setFirebaseUser(user);
+      setAdminToken(token);
+    },
+    [ensureAdminAuth]
+  );
 
   const sendPasswordReset = useCallback(async (email: string) => {
     const mod = await import('../firebaseAuth');
@@ -208,6 +230,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         settings,
         properties,
         developments,
+        blogPosts,
+        regionalPresence,
         loadingPublic,
         publicError,
         firebaseUser,

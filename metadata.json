@@ -1,6 +1,6 @@
 {
   "name": "Bia Luft Imóveis",
-  "description": "Imóveis selecionados para compra e locação em Porto Alegre e Florianópolis com curadoria de Beatriz Luft.",
+  "description": "Imóveis selecionados para compra e locação em Porto Alegre e Florianópolis com atendimento de Beatriz Luft.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

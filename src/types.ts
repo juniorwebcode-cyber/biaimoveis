@@ -1,8 +1,8 @@
 export type PropertyPurpose = 'venda' | 'aluguel';
 export type PropertyType = 'apartamento' | 'casa' | 'cobertura' | 'terreno' | 'sala-comercial';
 export type PropertyStatus = 'rascunho' | 'publicado' | 'reservado' | 'vendido' | 'alugado';
-export type CityName = 'Porto Alegre' | 'Florianópolis';
-export type StateCode = 'RS' | 'SC';
+export type CityName = string;
+export type StateCode = string;
 
 export interface MediaItem {
   url: string;
@@ -55,6 +55,27 @@ export interface Development {
   features: string[];
   images: MediaItem[];
   floorPlans: MediaItem[];
+  videos: MediaItem[];
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export type BlogPostStatus = 'rascunho' | 'publicado';
+export type BlogPostCategory = 'mercado' | 'arquitetura' | 'lifestyle' | 'lancamentos' | 'guia';
+
+export interface BlogPost {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  category: BlogPostCategory;
+  authorName: string;
+  status: BlogPostStatus;
+  featured: boolean;
+  publishedAt: string;
+  readTimeMinutes: number;
+  content: string;
+  images: MediaItem[];
   videos: MediaItem[];
   createdAt?: unknown;
   updatedAt?: unknown;
