@@ -7,7 +7,7 @@ import { BrandLogo } from './BrandLogo';
 import { prefetchRoute } from '../App';
 
 export function Header() {
-  const { settings } = useApp();
+  const { settings, regionalPresence } = useApp();
   const location = useLocation();
   const isHome = location.pathname === '/';
   const [scrolled, setScrolled] = useState(false);
@@ -58,15 +58,15 @@ export function Header() {
     <header
       className={`fixed top-0 inset-x-0 z-40 transition-colors duration-200 ${
         overHero
-          ? 'bg-gradient-to-b from-black/65 via-black/30 to-transparent text-white border-b border-white/10'
-          : 'bg-[#F8F7F4]/98 text-[#141517] border-b border-[#E5E2DA] shadow-[0_6px_24px_-18px_rgba(20,21,23,0.18)]'
+          ? 'bg-gradient-to-b from-[#001F3D]/80 via-[#001F3D]/35 to-transparent text-white border-b border-white/15'
+          : 'bg-white/96 backdrop-blur-sm text-[#333652] border-b border-[#DCE3EA] shadow-[0_8px_28px_-18px_rgba(0,31,61,0.22)]'
       }`}
     >
       <div className="max-w-[1440px] mx-auto px-5 md:px-10 h-16 md:h-20 flex items-center justify-between gap-8">
         {/* Zone 1: Exclusive Transparent Logo + Single-line Wordmark */}
         <Link
           to="/"
-          className="flex items-center gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9A7B4F]"
+          className="flex items-center gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#CB8E7E]"
         >
           {settings.logoUrl ? (
             <img
@@ -83,7 +83,7 @@ export function Header() {
           </span>
         </Link>
 
-        {/* Zone 2: 5 concise single-line text nav links */}
+        {/* Zone 2: Single-line text nav links */}
         <nav
           aria-label="Navegação principal"
           className="hidden lg:flex items-center gap-7 text-sm font-medium tracking-wide"
@@ -99,18 +99,18 @@ export function Header() {
                 className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 ${
                   overHero
                     ? active
-                      ? 'text-white'
-                      : 'text-white/80 hover:text-white'
+                      ? 'text-[#F8DCBF]'
+                      : 'text-white/85 hover:text-[#F8DCBF]'
                     : active
-                    ? 'text-[#141517]'
-                    : 'text-[#5E6066] hover:text-[#141517]'
+                    ? 'text-[#001F3D] font-semibold'
+                    : 'text-[#555978] hover:text-[#333652]'
                 }`}
               >
                 {item.label}
                 {active && (
                   <span
                     className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] ${
-                      overHero ? 'bg-white' : 'bg-[#9A7B4F]'
+                      overHero ? 'bg-[#F8DCBF]' : 'bg-[#CB8E7E]'
                     }`}
                   />
                 )}
@@ -125,10 +125,10 @@ export function Header() {
             to="/atendimento"
             onMouseEnter={() => prefetchRoute('/atendimento')}
             onTouchStart={() => prefetchRoute('/atendimento')}
-            className={`hidden sm:inline-flex items-center justify-center px-6 py-2.5 rounded-full text-xs font-medium uppercase tracking-[0.16em] whitespace-nowrap shrink-0 transition-all duration-150 active:scale-[0.98] ${
+            className={`hidden sm:inline-flex items-center justify-center px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-[0.16em] whitespace-nowrap shrink-0 transition-[background-color,color,transform] duration-150 active:scale-[0.98] ${
               overHero
-                ? 'border border-white/50 text-white hover:bg-white hover:text-[#141517]'
-                : 'bg-[#141517] text-white hover:bg-[#9A7B4F]'
+                ? 'bg-[#F8DCBF] text-[#001F3D] hover:bg-white'
+                : 'bg-[#001F3D] text-white hover:bg-[#CB8E7E]'
             }`}
           >
             Atendimento
@@ -141,8 +141,8 @@ export function Header() {
             onClick={() => setMobileOpen((prev) => !prev)}
             className={`lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border cursor-pointer transition-colors ${
               overHero
-                ? 'border-white/30 text-white hover:bg-white/10'
-                : 'border-[#E5E2DA] text-[#141517] hover:border-[#141517]'
+                ? 'border-white/35 text-white hover:bg-white/10'
+                : 'border-[#DCE3EA] text-[#333652] hover:border-[#001F3D]'
             }`}
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -152,7 +152,7 @@ export function Header() {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden bg-[#F8F7F4] text-[#141517] border-t border-[#E5E2DA] px-6 py-7 shadow-xl">
+        <div className="lg:hidden bg-[#F9F8F6] text-[#333652] border-t border-[#DCE3EA] px-6 py-7 shadow-xl">
           <nav aria-label="Navegação móvel" className="flex flex-col gap-1">
             {[
               ...navLinks,
@@ -164,12 +164,12 @@ export function Header() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`min-h-[46px] flex items-center justify-between border-b border-[#E5E2DA]/70 text-base transition-colors ${
-                    active ? 'text-[#9A7B4F] font-medium' : 'text-[#141517]'
+                  className={`min-h-[46px] flex items-center justify-between border-b border-[#DCE3EA]/80 text-base transition-colors ${
+                    active ? 'text-[#9E5E4F] font-semibold' : 'text-[#333652]'
                   }`}
                 >
                   <span>{item.label}</span>
-                  <span className="text-xs text-[#5E6066]">→</span>
+                  <span className="text-xs text-[#555978]">→</span>
                 </Link>
               );
             })}
@@ -179,12 +179,12 @@ export function Header() {
               href={`https://wa.me/${(settings.whatsappNumber || '5551983159920').replace(/\D/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[48px] flex items-center justify-center rounded-full bg-[#141517] text-white text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#9A7B4F] transition-colors"
+              className="min-h-[48px] flex items-center justify-center rounded-full bg-[#001F3D] text-white text-xs uppercase tracking-[0.16em] font-semibold hover:bg-[#CB8E7E] transition-colors"
             >
               Falar com a Bia no WhatsApp
             </a>
-            <p className="text-xs text-[#5E6066] text-center">
-              {settings.locations.join(' · ')}
+            <p className="text-xs text-[#555978] text-center">
+              {regionalPresence.inlineSummary}
             </p>
           </div>
         </div>

@@ -58,10 +58,10 @@ export function PropertySearchBar({
   return (
     <form
       onSubmit={handleSubmit}
-      className={`bg-white border border-[#E5E2DA] rounded-3xl shadow-[0_24px_60px_-24px_rgba(20,21,23,0.2)] p-5 md:p-7 ${className}`}
+      className={`bg-white border border-[#DCE3EA] rounded-3xl shadow-[0_24px_60px_-24px_rgba(0,31,61,0.20)] p-5 md:p-7 ${className}`}
     >
       {/* Rounded Segmented Purpose Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#E5E2DA] pb-4 mb-5 overflow-x-auto">
+      <div className="flex items-center gap-2 border-b border-[#DCE3EA] pb-4 mb-5 overflow-x-auto">
         {tabs.map((tab) => {
           const active = purpose === tab.value;
           return (
@@ -69,10 +69,10 @@ export function PropertySearchBar({
               key={tab.label}
               type="button"
               onClick={() => setPurpose(tab.value)}
-              className={`min-h-[42px] px-5 py-2 rounded-full text-xs uppercase tracking-[0.16em] font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`min-h-[42px] px-5 py-2 rounded-full text-xs uppercase tracking-[0.16em] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
                 active
-                  ? 'bg-[#141517] text-white'
-                  : 'bg-[#F8F7F4] text-[#5E6066] hover:text-[#141517]'
+                  ? 'bg-[#001F3D] text-[#F8DCBF]'
+                  : 'bg-[#EEF3F7] text-[#555978] hover:text-[#333652]'
               }`}
             >
               {tab.label}
@@ -83,13 +83,13 @@ export function PropertySearchBar({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
         <div>
-          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#555978] mb-1.5">
             Tipo de imóvel
           </label>
           <select
             value={type}
             onChange={(e) => setType(e.target.value as PropertyType | '')}
-            className="w-full h-12 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm text-[#141517] focus:outline-none focus:border-[#9A7B4F]"
+            className="w-full h-12 px-3.5 rounded-2xl bg-[#F7F9FB] border border-[#DCE3EA] text-sm text-[#333652] focus:outline-none focus:border-[#CB8E7E]"
           >
             <option value="">Todos os tipos</option>
             <option value="apartamento">Apartamento</option>
@@ -101,13 +101,13 @@ export function PropertySearchBar({
         </div>
 
         <div>
-          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#555978] mb-1.5">
             Cidade
           </label>
           <select
             value={city}
             onChange={(e) => setCity(e.target.value as CityName | '')}
-            className="w-full h-12 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm text-[#141517] focus:outline-none focus:border-[#9A7B4F]"
+            className="w-full h-12 px-3.5 rounded-2xl bg-[#F7F9FB] border border-[#DCE3EA] text-sm text-[#333652] focus:outline-none focus:border-[#CB8E7E]"
           >
             <option value="">Todas as cidades</option>
             {regionalPresence.regions.map((region) => (
@@ -119,7 +119,7 @@ export function PropertySearchBar({
         </div>
 
         <div>
-          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#555978] mb-1.5">
             Bairro
           </label>
           <input
@@ -132,7 +132,7 @@ export function PropertySearchBar({
                 ? `Ex: ${regionalPresence.neighborhoodSuggestions.slice(0, 2).join(', ')}...`
                 : 'Digite o bairro...'
             }
-            className="w-full h-12 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm text-[#141517] placeholder:text-[#5E6066]/60 focus:outline-none focus:border-[#9A7B4F]"
+            className="w-full h-12 px-3.5 rounded-2xl bg-[#F7F9FB] border border-[#DCE3EA] text-sm text-[#333652] placeholder:text-[#555978]/60 focus:outline-none focus:border-[#CB8E7E]"
           />
           <datalist id="search-neighborhoods">
             {regionalPresence.neighborhoodSuggestions.map((b) => (
@@ -142,13 +142,13 @@ export function PropertySearchBar({
         </div>
 
         <div>
-          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#555978] mb-1.5">
             Faixa de preço
           </label>
           <select
             value={priceRange}
             onChange={(e) => setPriceRange(e.target.value)}
-            className="w-full h-12 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm text-[#141517] focus:outline-none focus:border-[#9A7B4F]"
+            className="w-full h-12 px-3.5 rounded-2xl bg-[#F7F9FB] border border-[#DCE3EA] text-sm text-[#333652] focus:outline-none focus:border-[#CB8E7E]"
           >
             <option value="">Qualquer valor</option>
             {purpose === 'aluguel' ? (
@@ -170,7 +170,7 @@ export function PropertySearchBar({
 
         <button
           type="submit"
-          className="h-12 px-6 rounded-full bg-[#141517] text-white text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#9A7B4F] active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+          className="h-12 px-6 rounded-full bg-[#001F3D] text-white text-xs uppercase tracking-[0.16em] font-semibold hover:bg-[#CB8E7E] active:scale-[0.98] transition-[background-color,transform] duration-150 inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
         >
           <Search className="w-4 h-4" />
           <span>Buscar imóveis</span>

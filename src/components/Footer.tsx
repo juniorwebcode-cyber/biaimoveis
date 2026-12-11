@@ -13,9 +13,9 @@ export function Footer({ onReplayIntro }: { onReplayIntro?: () => void }) {
   );
 
   return (
-    <footer className="bg-[#0E1012] text-white border-t border-white/10">
+    <footer className="bg-[#001F3D] text-white border-t border-[#AFC1D0]/20">
       <div className="max-w-[1440px] mx-auto px-5 md:px-10 py-16 md:py-24">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-14 border-b border-white/10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-14 border-b border-[#AFC1D0]/15">
           {/* Brand Column */}
           <div className="md:col-span-5 flex flex-col justify-between gap-6">
             <div>
@@ -34,56 +34,56 @@ export function Footer({ onReplayIntro }: { onReplayIntro?: () => void }) {
                   {settings.brandName}
                 </span>
               </Link>
-              <p className="mt-4 text-sm text-white/70 max-w-md leading-relaxed">
+              <p className="mt-4 text-sm text-[#AFC1D0] max-w-md leading-relaxed">
                 {settings.aboutText}
               </p>
             </div>
-            <div className="text-xs uppercase tracking-[0.18em] text-[#D4B483]">
+            <div className="text-xs uppercase tracking-[0.18em] text-[#D8A790]">
               {regionalPresence.locationLabels.join('  ·  ')}
             </div>
           </div>
 
           {/* Navigation Column */}
           <div className="md:col-span-3">
-            <h3 className="text-xs uppercase tracking-[0.2em] text-white/50 mb-5">Navegação</h3>
-            <ul className="space-y-3 text-sm text-white/80">
+            <h3 className="text-xs uppercase tracking-[0.2em] text-[#AFC1D0]/70 mb-5">Navegação</h3>
+            <ul className="space-y-3 text-sm text-white/85">
               <li>
-                <Link to="/comprar" className="hover:text-white transition-colors">
+                <Link to="/comprar" className="hover:text-[#F8DCBF] transition-colors">
                   Comprar imóveis
                 </Link>
               </li>
               <li>
-                <Link to="/alugar" className="hover:text-white transition-colors">
+                <Link to="/alugar" className="hover:text-[#F8DCBF] transition-colors">
                   Alugar imóveis
                 </Link>
               </li>
               <li>
-                <Link to="/imoveis" className="hover:text-white transition-colors">
+                <Link to="/imoveis" className="hover:text-[#F8DCBF] transition-colors">
                   Catálogo completo
                 </Link>
               </li>
               <li>
-                <Link to="/empreendimentos" className="hover:text-white transition-colors">
+                <Link to="/empreendimentos" className="hover:text-[#F8DCBF] transition-colors">
                   Empreendimentos
                 </Link>
               </li>
               <li>
-                <Link to="/blog" className="hover:text-white transition-colors">
+                <Link to="/blog" className="hover:text-[#F8DCBF] transition-colors">
                   Blog &amp; Notícias
                 </Link>
               </li>
               <li>
-                <Link to="/sobre" className="hover:text-white transition-colors">
+                <Link to="/sobre" className="hover:text-[#F8DCBF] transition-colors">
                   Sobre Beatriz Luft
                 </Link>
               </li>
               <li>
-                <Link to="/atendimento" className="hover:text-white transition-colors">
+                <Link to="/atendimento" className="hover:text-[#F8DCBF] transition-colors">
                   Atendimento
                 </Link>
               </li>
               <li>
-                <Link to="/contato" className="hover:text-white transition-colors">
+                <Link to="/contato" className="hover:text-[#F8DCBF] transition-colors">
                   Contato
                 </Link>
               </li>
@@ -92,13 +92,13 @@ export function Footer({ onReplayIntro }: { onReplayIntro?: () => void }) {
 
           {/* Direct Channels Column */}
           <div className="md:col-span-4 space-y-5">
-            <h3 className="text-xs uppercase tracking-[0.2em] text-white/50">Contato direto</h3>
+            <h3 className="text-xs uppercase tracking-[0.2em] text-[#AFC1D0]/70">Contato direto</h3>
             <div className="flex flex-wrap gap-3">
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[42px] px-5 rounded-full bg-white text-[#141517] hover:bg-[#D4B483] hover:text-white transition-colors inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] font-medium"
+                className="min-h-[42px] px-5 rounded-full bg-[#F8DCBF] text-[#001F3D] hover:bg-white transition-colors inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] font-semibold"
               >
                 <span>WhatsApp Oficial</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -107,15 +107,15 @@ export function Footer({ onReplayIntro }: { onReplayIntro?: () => void }) {
                 href={getSafeHref(settings.instagramUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[42px] px-5 rounded-full border border-white/30 text-white hover:border-white hover:bg-white/10 transition-colors inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em]"
+                className="min-h-[42px] px-5 rounded-full border border-[#AFC1D0]/40 text-white hover:border-[#F8DCBF] hover:bg-white/10 transition-colors inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em]"
               >
                 <span>Instagram</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             </div>
-            <div className="space-y-1.5 text-sm text-white/70 pt-1">
+            <div className="space-y-1.5 text-sm text-white/80 pt-1">
               <p>Facebook: {settings.facebookName}</p>
-              <p className="text-xs text-white/50">
+              <p className="text-xs text-[#AFC1D0]/80">
                 Venda e locação de imóveis em {regionalPresence.inlineSummary}.
               </p>
             </div>
@@ -123,7 +123,7 @@ export function Footer({ onReplayIntro }: { onReplayIntro?: () => void }) {
         </div>
 
         {/* Bottom Legal & Discreet Admin Row */}
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-white/50">
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#AFC1D0]/70">
           <p>
             © {new Date().getFullYear()} {settings.brandName}. {settings.footerText}
           </p>
@@ -132,15 +132,15 @@ export function Footer({ onReplayIntro }: { onReplayIntro?: () => void }) {
               <button
                 type="button"
                 onClick={onReplayIntro}
-                className="text-white/50 hover:text-white transition-colors cursor-pointer"
+                className="text-[#AFC1D0]/70 hover:text-[#F8DCBF] transition-colors cursor-pointer"
               >
                 Rever apresentação
               </button>
             )}
-            <Link to="/privacidade" className="hover:text-white transition-colors">
+            <Link to="/privacidade" className="hover:text-[#F8DCBF] transition-colors">
               Política de privacidade
             </Link>
-            <Link to="/admin" className="text-white/35 hover:text-white/80 transition-colors">
+            <Link to="/admin" className="text-[#AFC1D0]/50 hover:text-[#F8DCBF] transition-colors">
               Área administrativa
             </Link>
           </div>

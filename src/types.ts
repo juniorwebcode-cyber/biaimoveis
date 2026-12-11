@@ -120,7 +120,7 @@ export interface SiteSettings {
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   brandName: 'Bia Luft Imóveis',
   brokerName: 'Beatriz Luft',
-  logoUrl: '',
+  logoUrl: 'https://i.postimg.cc/wBtddC4W/Emblema-Luxuoso-Bia-Luft-Imoveis.png',
   brokerPhotoUrl: 'https://i.postimg.cc/mrGz37D5/file-000000009508820e93f99d40140fd3eb.png',
   heroImageUrl: '/src/assets/images/hero_architecture_1796994318915.jpg',
   heroTitle: 'O lugar certo transforma a forma de viver.',

@@ -14,7 +14,7 @@ export function DevelopmentsPage() {
   );
 
   return (
-    <div className="pt-24 md:pt-32 pb-24 bg-[#F8F7F4] min-h-screen">
+    <div className="pt-24 md:pt-32 pb-24 bg-[#F9F8F6] min-h-screen">
       <div className="max-w-[1440px] mx-auto px-5 md:px-10">
         <div className="pb-10 border-b border-[#E5E2DA] max-w-3xl">
           <p className="text-xs uppercase tracking-[0.22em] text-[#9A7B4F] mb-3">

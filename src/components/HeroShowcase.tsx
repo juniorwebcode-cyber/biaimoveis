@@ -201,7 +201,9 @@ export function HeroShowcase({ settings, properties }: HeroShowcaseProps) {
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (!finePointer) return;
+      if (!finePointer || document.hidden) return;
+      const height = sectionRef.current?.offsetHeight || 760;
+      if (window.scrollY > height + 120) return;
       targetPx = (e.clientX / window.innerWidth - 0.5) * 2;
       targetPy = (e.clientY / window.innerHeight - 0.5) * 2;
       scheduleUpdate();
@@ -240,7 +242,7 @@ export function HeroShowcase({ settings, properties }: HeroShowcaseProps) {
       ref={sectionRef}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative min-h-[560px] sm:min-h-[84vh] md:min-h-[94vh] flex items-end pb-24 sm:pb-28 md:pb-36 pt-28 overflow-hidden bg-[#0E1012]"
+      className="relative min-h-[560px] sm:min-h-[84vh] md:min-h-[94vh] flex items-end pb-24 sm:pb-28 md:pb-36 pt-28 overflow-hidden bg-[#001F3D]"
     >
       {/* Plane 1: Parallax Background Media Slideshow with Continuous Camera Drift */}
       <div
@@ -288,9 +290,9 @@ export function HeroShowcase({ settings, properties }: HeroShowcaseProps) {
         style={{ willChange: 'transform' }}
         className="absolute -inset-y-[8%] -inset-x-[4%] z-10 pointer-events-none overflow-hidden"
       >
-        <div className="w-full h-full bg-gradient-to-t from-[#0E1012]/92 via-[#0E1012]/36 to-[#0E1012]/52" />
-        <div className="hero-light-sweep absolute inset-0 bg-[radial-gradient(ellipse_at_72%_24%,rgba(212,180,131,0.24)_0%,transparent_58%)]" />
-        <div className="hero-glass-shimmer absolute inset-y-0 left-1/4 w-1/2 bg-[linear-gradient(90deg,transparent_0%,rgba(255,255,255,0.06)_50%,transparent_100%)]" />
+        <div className="w-full h-full bg-gradient-to-t from-[#001F3D]/95 via-[#001F3D]/42 to-[#001F3D]/58" />
+        <div className="hero-light-sweep absolute inset-0 bg-[radial-gradient(ellipse_at_72%_24%,rgba(248,220,191,0.22)_0%,transparent_58%)]" />
+        <div className="hero-glass-shimmer absolute inset-y-0 left-1/4 w-1/2 bg-[linear-gradient(90deg,transparent_0%,rgba(175,193,208,0.09)_50%,transparent_100%)]" />
       </div>
 
       {/* Plane 3: Foreground Parallax Editorial Content + Live Property Link */}
@@ -301,13 +303,13 @@ export function HeroShowcase({ settings, properties }: HeroShowcaseProps) {
       >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 lg:gap-10">
           <div className="max-w-3xl">
-            <p className="text-xs uppercase tracking-[0.24em] text-[#D4B483] mb-4 sm:mb-5">
+            <p className="text-xs uppercase tracking-[0.24em] text-[#F8DCBF] mb-4 sm:mb-5">
               {regionalPresence.locationLabels.join('  ·  ')}
             </p>
             <h1 className="font-serif text-[clamp(2.35rem,5vw,4.6rem)] leading-[1.06] text-white font-normal text-balance">
               {settings.heroTitle}
             </h1>
-            <p className="mt-4 sm:mt-5 text-base md:text-lg text-white/85 max-w-xl leading-relaxed">
+            <p className="mt-4 sm:mt-5 text-base md:text-lg text-[#AFC1D0] max-w-xl leading-relaxed">
               {settings.heroSubtitle}
             </p>
             <div className="mt-7 sm:mt-8 flex flex-wrap items-center gap-3.5">
@@ -315,7 +317,7 @@ export function HeroShowcase({ settings, properties }: HeroShowcaseProps) {
                 to="/imoveis"
                 onMouseEnter={() => prefetchRoute('/imoveis')}
                 onTouchStart={() => prefetchRoute('/imoveis')}
-                className="min-h-[48px] px-7 py-3.5 rounded-full bg-white text-[#141517] text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#D4B483] hover:text-white active:scale-[0.98] transition-all inline-flex items-center gap-2.5 whitespace-nowrap shrink-0"
+                className="min-h-[48px] px-7 py-3.5 rounded-full bg-[#F8DCBF] text-[#001F3D] text-xs uppercase tracking-[0.18em] font-semibold hover:bg-white active:scale-[0.98] transition-[background-color,color,transform] duration-150 inline-flex items-center gap-2.5 whitespace-nowrap shrink-0"
               >
                 <span>Explorar imóveis</span>
                 <ArrowRight className="w-4 h-4" />
@@ -324,7 +326,7 @@ export function HeroShowcase({ settings, properties }: HeroShowcaseProps) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[48px] px-7 py-3.5 rounded-full border border-white/45 bg-black/35 text-white text-xs uppercase tracking-[0.18em] font-medium hover:bg-white hover:text-[#141517] active:scale-[0.98] transition-all inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                className="min-h-[48px] px-7 py-3.5 rounded-full border border-[#AFC1D0]/55 bg-[#001F3D]/45 text-white text-xs uppercase tracking-[0.18em] font-medium hover:bg-white hover:text-[#001F3D] active:scale-[0.98] transition-[background-color,color,border-color,transform] duration-150 inline-flex items-center gap-2 whitespace-nowrap shrink-0"
               >
                 <span>Falar com a Bia</span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -343,17 +345,17 @@ export function HeroShowcase({ settings, properties }: HeroShowcaseProps) {
                   onTouchStart={() => prefetchRoute('/imovel/')}
                   className="group max-w-sm text-left lg:text-right transition-opacity duration-500"
                 >
-                  <p className="text-[11px] uppercase tracking-[0.22em] text-[#D4B483]">
+                  <p className="text-[11px] uppercase tracking-[0.22em] text-[#D8A790]">
                     {getPurposeLabel(currentSlide.property.purpose)} ·{' '}
                     {currentSlide.property.neighborhood}, {currentSlide.property.city}
                   </p>
-                  <p className="font-serif text-xl md:text-2xl text-white mt-1 line-clamp-1 group-hover:text-[#D4B483] transition-colors">
+                  <p className="font-serif text-xl md:text-2xl text-white mt-1 line-clamp-1 group-hover:text-[#F8DCBF] transition-colors">
                     {currentSlide.property.title}
                   </p>
-                  <p className="text-xs text-white/80 mt-1 tabular-nums inline-flex items-center gap-1.5">
+                  <p className="text-xs text-[#AFC1D0] mt-1 tabular-nums inline-flex items-center gap-1.5">
                     <span>{formatCurrencyBRL(currentSlide.property.price)}</span>
                     {currentSlide.property.purpose === 'aluguel' && <span>/ mês</span>}
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#D4B483]" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#F8DCBF]" />
                   </p>
                 </Link>
               )}
@@ -370,8 +372,8 @@ export function HeroShowcase({ settings, properties }: HeroShowcaseProps) {
                         onClick={() => setActiveIndex(idx)}
                         className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                           idx === activeIndex
-                            ? 'w-7 bg-[#D4B483]'
-                            : 'w-2.5 bg-white/35 hover:bg-white/65'
+                            ? 'w-7 bg-[#F8DCBF]'
+                            : 'w-2.5 bg-[#AFC1D0]/45 hover:bg-white/75'
                         }`}
                       />
                     ))}
@@ -381,7 +383,7 @@ export function HeroShowcase({ settings, properties }: HeroShowcaseProps) {
                       type="button"
                       onClick={goPrev}
                       aria-label="Foto anterior"
-                      className="w-9 h-9 rounded-full border border-white/30 bg-black/35 text-white hover:bg-white hover:text-[#141517] flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-full border border-[#AFC1D0]/35 bg-[#001F3D]/55 text-white hover:bg-[#F8DCBF] hover:text-[#001F3D] flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -389,7 +391,7 @@ export function HeroShowcase({ settings, properties }: HeroShowcaseProps) {
                       type="button"
                       onClick={goNext}
                       aria-label="Próxima foto"
-                      className="w-9 h-9 rounded-full border border-white/30 bg-black/35 text-white hover:bg-white hover:text-[#141517] flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-full border border-[#AFC1D0]/35 bg-[#001F3D]/55 text-white hover:bg-[#F8DCBF] hover:text-[#001F3D] flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -404,11 +406,11 @@ export function HeroShowcase({ settings, properties }: HeroShowcaseProps) {
       {/* Subtle Floating Scroll Horizon Cue */}
       <div
         aria-hidden="true"
-        className="hero-float-cue hidden md:flex items-center gap-2.5 absolute bottom-20 left-1/2 -translate-x-1/2 z-20 pointer-events-none text-[10px] uppercase tracking-[0.26em] text-white/55"
+        className="hero-float-cue hidden md:flex items-center gap-2.5 absolute bottom-20 left-1/2 -translate-x-1/2 z-20 pointer-events-none text-[10px] uppercase tracking-[0.26em] text-[#AFC1D0]/80"
       >
-        <span className="w-6 h-px bg-gradient-to-r from-transparent to-[#D4B483]" />
+        <span className="w-6 h-px bg-gradient-to-r from-transparent to-[#D8A790]" />
         <span>Explore</span>
-        <span className="w-6 h-px bg-gradient-to-l from-transparent to-[#D4B483]" />
+        <span className="w-6 h-px bg-gradient-to-l from-transparent to-[#D8A790]" />
       </div>
     </section>
   );

@@ -148,7 +148,7 @@ export function CatalogPage({
           <select
             value={purpose}
             onChange={(e) => updateParam('finalidade', e.target.value)}
-            className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm"
+            className="w-full h-11 px-3.5 rounded-2xl bg-[#F9F8F6] border border-[#E5E2DA] text-sm"
           >
             <option value="">Venda e locação</option>
             <option value="venda">Comprar (Venda)</option>
@@ -164,7 +164,7 @@ export function CatalogPage({
         <select
           value={type}
           onChange={(e) => updateParam('tipo', e.target.value)}
-          className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm"
+          className="w-full h-11 px-3.5 rounded-2xl bg-[#F9F8F6] border border-[#E5E2DA] text-sm"
         >
           <option value="">Todos os tipos</option>
           <option value="apartamento">Apartamento</option>
@@ -182,7 +182,7 @@ export function CatalogPage({
         <select
           value={city}
           onChange={(e) => updateParam('cidade', e.target.value)}
-          className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm"
+          className="w-full h-11 px-3.5 rounded-2xl bg-[#F9F8F6] border border-[#E5E2DA] text-sm"
         >
           <option value="">Todas as cidades</option>
           {regionalPresence.regions.map((region) => (
@@ -207,7 +207,7 @@ export function CatalogPage({
           value={neighborhood}
           onChange={(e) => updateParam('bairro', e.target.value)}
           placeholder="Digite o bairro"
-          className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm"
+          className="w-full h-11 px-3.5 rounded-2xl bg-[#F9F8F6] border border-[#E5E2DA] text-sm"
         />
         <datalist id="catalog-neighborhoods">
           {regionalPresence.neighborhoodSuggestions.map((b) => (
@@ -227,7 +227,7 @@ export function CatalogPage({
               value={minPrice}
               onChange={(e) => updateParam('precoMin', e.target.value)}
               placeholder="R$ 0"
-              className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm tabular-nums"
+              className="w-full h-11 px-3.5 rounded-2xl bg-[#F9F8F6] border border-[#E5E2DA] text-sm tabular-nums"
             />
           </div>
           <div>
@@ -240,7 +240,7 @@ export function CatalogPage({
               value={maxPrice}
               onChange={(e) => updateParam('precoMax', e.target.value)}
               placeholder="Sem limite"
-              className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm tabular-nums"
+              className="w-full h-11 px-3.5 rounded-2xl bg-[#F9F8F6] border border-[#E5E2DA] text-sm tabular-nums"
             />
           </div>
         </div>
@@ -253,7 +253,7 @@ export function CatalogPage({
           <select
             value={bedrooms}
             onChange={(e) => updateParam('dormitorios', e.target.value)}
-            className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm"
+            className="w-full h-11 px-3.5 rounded-2xl bg-[#F9F8F6] border border-[#E5E2DA] text-sm"
           >
             <option value="">Qualquer</option>
             <option value="1">1+</option>
@@ -270,7 +270,7 @@ export function CatalogPage({
           <select
             value={suites}
             onChange={(e) => updateParam('suites', e.target.value)}
-            className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm"
+            className="w-full h-11 px-3.5 rounded-2xl bg-[#F9F8F6] border border-[#E5E2DA] text-sm"
           >
             <option value="">Qualquer</option>
             <option value="1">1+</option>
@@ -286,7 +286,7 @@ export function CatalogPage({
           <select
             value={bathrooms}
             onChange={(e) => updateParam('banheiros', e.target.value)}
-            className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm"
+            className="w-full h-11 px-3.5 rounded-2xl bg-[#F9F8F6] border border-[#E5E2DA] text-sm"
           >
             <option value="">Qualquer</option>
             <option value="1">1+</option>
@@ -303,7 +303,7 @@ export function CatalogPage({
           <select
             value={parkingSpaces}
             onChange={(e) => updateParam('vagas', e.target.value)}
-            className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm"
+            className="w-full h-11 px-3.5 rounded-2xl bg-[#F9F8F6] border border-[#E5E2DA] text-sm"
           >
             <option value="">Qualquer</option>
             <option value="1">1+</option>
@@ -325,7 +325,7 @@ export function CatalogPage({
             value={minArea}
             onChange={(e) => updateParam('areaMin', e.target.value)}
             placeholder="0"
-            className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm tabular-nums"
+            className="w-full h-11 px-3.5 rounded-2xl bg-[#F9F8F6] border border-[#E5E2DA] text-sm tabular-nums"
           />
         </div>
         <div>
@@ -338,7 +338,7 @@ export function CatalogPage({
             value={maxArea}
             onChange={(e) => updateParam('areaMax', e.target.value)}
             placeholder="Sem limite"
-            className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm tabular-nums"
+            className="w-full h-11 px-3.5 rounded-2xl bg-[#F9F8F6] border border-[#E5E2DA] text-sm tabular-nums"
           />
         </div>
       </div>
@@ -352,7 +352,7 @@ export function CatalogPage({
           value={code}
           onChange={(e) => updateParam('codigo', e.target.value)}
           placeholder="Ex: BL-001"
-          className="w-full h-11 px-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm"
+          className="w-full h-11 px-3.5 rounded-2xl bg-[#F9F8F6] border border-[#E5E2DA] text-sm"
         />
       </div>
 
@@ -367,7 +367,7 @@ export function CatalogPage({
   );
 
   return (
-    <div className="pt-24 md:pt-32 pb-24 bg-[#F8F7F4] min-h-screen">
+    <div className="pt-24 md:pt-32 pb-24 bg-[#F9F8F6] min-h-screen">
       <div className="max-w-[1440px] mx-auto px-5 md:px-10">
         {/* Header */}
         <div className="pb-10 border-b border-[#E5E2DA] flex flex-col md:flex-row md:items-end justify-between gap-6">

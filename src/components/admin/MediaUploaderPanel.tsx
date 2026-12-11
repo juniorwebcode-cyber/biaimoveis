@@ -218,7 +218,7 @@ export function MultiMediaUploader({
           {tasks.slice(-4).map((task) => (
             <div
               key={task.id}
-              className="border border-[#E5E2DA] bg-[#F8F7F4] p-3 text-xs space-y-1.5"
+              className="border border-[#E5E2DA] bg-[#F9F8F6] p-3 text-xs space-y-1.5"
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="truncate font-medium text-[#141517]">{task.name}</span>

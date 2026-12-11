@@ -22,7 +22,7 @@ function getSharedObserver(): IntersectionObserver | null {
           }
         }
       },
-      { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.01, rootMargin: '120px 0px -10px 0px' }
     );
   }
   return sharedObserver;
@@ -36,7 +36,7 @@ export function Reveal({
   children,
   className = '',
   delay = 0,
-  y = 16,
+  y = 14,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -76,9 +76,9 @@ export function Reveal({
       ref={ref}
       style={{
         transitionDelay: delay ? `${Math.round(delay * 1000)}ms` : undefined,
-        transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${y}px, 0)`,
+        transform: visible ? undefined : `translate3d(0, ${y}px, 0)`,
       }}
-      className={`transition-[opacity,transform] duration-500 ease-out ${
+      className={`transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         visible ? 'opacity-100' : 'opacity-0'
       } ${className}`}
     >
@@ -110,7 +110,7 @@ export function ParallaxMedia({
   }, [src]);
 
   return (
-    <div className={`relative overflow-hidden bg-[#1D1F22] ${className}`}>
+    <div className={`relative overflow-hidden bg-[#001F3D] ${className}`}>
       {!failed && src ? (
         <img
           src={src}
@@ -122,8 +122,8 @@ export function ParallaxMedia({
           className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${imgClassName}`}
         />
       ) : (
-        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#1C1E22] to-[#2B2D31] p-6 text-center">
-          <span className="font-serif text-xl text-white/70">{fallbackTitle || alt}</span>
+        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#001F3D] to-[#0A2C4E] p-6 text-center">
+          <span className="font-serif text-xl text-[#F8DCBF]/85">{fallbackTitle || alt}</span>
         </div>
       )}
     </div>

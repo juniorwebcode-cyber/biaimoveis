@@ -69,7 +69,7 @@ export function DevelopmentDetailPage() {
   );
 
   return (
-    <div className="pt-24 md:pt-28 pb-24 bg-[#F8F7F4]">
+    <div className="pt-24 md:pt-28 pb-24 bg-[#F9F8F6]">
       <div className="max-w-[1440px] mx-auto px-5 md:px-10">
         <div className="mb-6">
           <Link
@@ -124,7 +124,7 @@ export function DevelopmentDetailPage() {
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {dev.floorPlans.map((plan, idx) => (
-                    <div key={`${plan.url}-${idx}`} className="rounded-2xl border border-[#E5E2DA] p-4 bg-[#F8F7F4]">
+                    <div key={`${plan.url}-${idx}`} className="rounded-2xl border border-[#E5E2DA] p-4 bg-[#F9F8F6]">
                       <img
                         src={getSafeHref(plan.url)}
                         alt={plan.alt || `Planta ${idx + 1}`}

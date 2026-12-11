@@ -862,22 +862,22 @@ export function AdminPage() {
   // ============================================================================
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F8F7F4] flex items-center justify-center">
-        <p className="text-xs uppercase tracking-[0.2em] text-[#5E6066]">Carregando...</p>
+      <div className="min-h-screen bg-[#F9F8F6] flex items-center justify-center">
+        <p className="text-xs uppercase tracking-[0.2em] text-[#555978]">Carregando...</p>
       </div>
     );
   }
 
   if (!firebaseUser) {
     return (
-      <div className="min-h-screen bg-[#F8F7F4] flex items-center justify-center px-5 py-16">
-        <div className="max-w-md w-full bg-white rounded-3xl border border-[#E5E2DA] p-8 md:p-10 space-y-6 shadow-sm">
+      <div className="min-h-screen bg-[#F9F8F6] flex items-center justify-center px-5 py-16">
+        <div className="max-w-md w-full bg-white rounded-3xl border border-[#DCE3EA] p-8 md:p-10 space-y-6 shadow-sm">
           <div>
-            <p className="text-xs uppercase tracking-[0.22em] text-[#9A7B4F] mb-2">
+            <p className="text-xs uppercase tracking-[0.22em] text-[#CB8E7E] mb-2">
               {settings.brandName}
             </p>
-            <h1 className="font-serif text-3xl text-[#141517]">Área Administrativa</h1>
-            <p className="text-sm text-[#5E6066] mt-2 leading-relaxed">
+            <h1 className="font-serif text-3xl text-[#333652]">Área Administrativa</h1>
+            <p className="text-sm text-[#555978] mt-2 leading-relaxed">
               Entre com seu e-mail e senha para gerenciar imóveis, empreendimentos, fotos e leads.
             </p>
           </div>
@@ -886,12 +886,12 @@ export function AdminPage() {
             <div>
               <label
                 htmlFor="admin-email"
-                className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5"
+                className="block text-[11px] uppercase tracking-[0.16em] text-[#555978] mb-1.5"
               >
                 E-mail
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#5E6066] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Mail className="w-4 h-4 text-[#555978] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="admin-email"
                   type="email"
@@ -900,7 +900,7 @@ export function AdminPage() {
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
                   placeholder="seu@email.com"
-                  className="w-full h-12 pl-11 pr-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm text-[#141517] focus:border-[#141517] outline-none"
+                  className="w-full h-12 pl-11 pr-4 rounded-2xl bg-[#F7F9FB] border border-[#DCE3EA] text-sm text-[#333652] focus:border-[#CB8E7E] outline-none"
                 />
               </div>
             </div>
@@ -909,7 +909,7 @@ export function AdminPage() {
               <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="admin-password"
-                  className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066]"
+                  className="block text-[11px] uppercase tracking-[0.16em] text-[#555978]"
                 >
                   Senha
                 </label>
@@ -917,13 +917,13 @@ export function AdminPage() {
                   type="button"
                   onClick={() => void handlePasswordReset()}
                   disabled={authLoading}
-                  className="text-[11px] text-[#9A7B4F] hover:text-[#141517] transition-colors cursor-pointer"
+                  className="text-[11px] text-[#CB8E7E] hover:text-[#333652] transition-colors cursor-pointer"
                 >
                   Esqueci minha senha
                 </button>
               </div>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#5E6066] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Lock className="w-4 h-4 text-[#555978] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="admin-password"
                   type={showPassword ? 'text' : 'password'}
@@ -932,13 +932,13 @@ export function AdminPage() {
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="Digite sua senha"
-                  className="w-full h-12 pl-11 pr-12 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm text-[#141517] focus:border-[#141517] outline-none"
+                  className="w-full h-12 pl-11 pr-12 rounded-2xl bg-[#F7F9FB] border border-[#DCE3EA] text-sm text-[#333652] focus:border-[#CB8E7E] outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[#5E6066] hover:text-[#141517] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[#555978] hover:text-[#333652] cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -948,7 +948,7 @@ export function AdminPage() {
             <button
               type="submit"
               disabled={authLoading}
-              className="w-full min-h-[48px] rounded-full bg-[#141517] text-white text-xs uppercase tracking-[0.16em] inline-flex items-center justify-center gap-2 hover:bg-[#9A7B4F] transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[48px] rounded-full bg-[#001F3D] text-[#F8DCBF] text-xs uppercase tracking-[0.16em] inline-flex items-center justify-center gap-2 hover:bg-[#CB8E7E] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
             >
               <Lock className="w-4 h-4" />
               <span>{authLoading ? 'Entrando...' : 'Entrar no painel'}</span>
@@ -956,18 +956,18 @@ export function AdminPage() {
           </form>
 
           <div className="relative flex items-center py-1">
-            <div className="flex-grow border-t border-[#E5E2DA]" />
-            <span className="shrink mx-3 text-[11px] uppercase tracking-[0.16em] text-[#5E6066]">
+            <div className="flex-grow border-t border-[#DCE3EA]" />
+            <span className="shrink mx-3 text-[11px] uppercase tracking-[0.16em] text-[#555978]">
               ou
             </span>
-            <div className="flex-grow border-t border-[#E5E2DA]" />
+            <div className="flex-grow border-t border-[#DCE3EA]" />
           </div>
 
           <button
             type="button"
             disabled={authLoading}
             onClick={() => void handleGoogleConnect()}
-            className="w-full min-h-[46px] rounded-full border border-[#141517] text-[#141517] text-xs uppercase tracking-[0.16em] hover:bg-[#141517] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
+            className="w-full min-h-[46px] rounded-full border border-[#001F3D] text-[#001F3D] text-xs uppercase tracking-[0.16em] hover:bg-[#001F3D] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
           >
             Entrar com Google
           </button>
@@ -975,7 +975,7 @@ export function AdminPage() {
           {authNotice && (
             <p
               role="status"
-              className="text-xs text-[#141517] bg-[#F8F7F4] border border-[#9A7B4F] rounded-2xl p-3.5 leading-relaxed"
+              className="text-xs text-[#333652] bg-[#EEF3F7] border border-[#CB8E7E] rounded-2xl p-3.5 leading-relaxed"
             >
               {authNotice}
             </p>
@@ -1026,11 +1026,11 @@ export function AdminPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] text-[#141517] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F9F8F6] text-[#333652] flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 bg-[#0E1012] text-white shrink-0 justify-between p-6 sticky top-0 h-screen">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 bg-[#001F3D] text-white shrink-0 justify-between p-6 sticky top-0 h-screen">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[#C5A572]">Painel Admin</p>
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[#F8DCBF]">Painel Admin</p>
           <p className="font-serif text-2xl mt-1">{settings.brandName}</p>
 
           <nav className="mt-10 space-y-1.5">
@@ -1041,7 +1041,7 @@ export function AdminPage() {
                 onClick={() => setActiveTab(item.id)}
                 className={`w-full min-h-[44px] px-4 rounded-full flex items-center gap-3 text-sm transition-colors cursor-pointer ${
                   activeTab === item.id
-                    ? 'bg-white text-[#141517] font-medium'
+                    ? 'bg-[#F8DCBF] text-[#001F3D] font-medium'
                     : 'text-white/75 hover:text-white hover:bg-white/10'
                 }`}
               >
@@ -1076,10 +1076,10 @@ export function AdminPage() {
       </aside>
 
       {/* Mobile Top Header & Tab Strip */}
-      <div className="lg:hidden bg-[#0E1012] text-white sticky top-0 z-30 border-b border-white/10">
+      <div className="lg:hidden bg-[#001F3D] text-white sticky top-0 z-30 border-b border-white/10">
         <div className="px-4 py-3 flex items-center justify-between gap-4">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#C5A572]">Admin</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#F8DCBF]">Admin</p>
             <p className="font-serif text-xl">{settings.brandName}</p>
           </div>
           <div className="flex items-center gap-2">
@@ -1108,7 +1108,7 @@ export function AdminPage() {
               onClick={() => setActiveTab(item.id)}
               className={`min-h-[40px] px-4 rounded-full text-xs whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
                 activeTab === item.id
-                  ? 'bg-white text-[#141517] font-medium'
+                  ? 'bg-[#F8DCBF] text-[#001F3D] font-medium'
                   : 'text-white/75 bg-white/10'
               }`}
             >
@@ -1122,7 +1122,7 @@ export function AdminPage() {
       {/* Main Content Workspace */}
       <main className="flex-1 p-5 md:p-10 max-w-[1280px] w-full mx-auto space-y-8">
         {permissionDenied && (
-          <div className="bg-white rounded-3xl border border-[#9A7B4F] p-6 space-y-4 text-sm">
+          <div className="bg-white rounded-3xl border border-[#CB8E7E] p-6 space-y-4 text-sm">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <p className="text-xs uppercase tracking-[0.18em] text-[#9A7B4F]">

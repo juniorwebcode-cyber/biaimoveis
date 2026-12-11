@@ -79,12 +79,12 @@ export function LeadForm({
 
   if (submitted) {
     return (
-      <div className="bg-white rounded-3xl border border-[#E5E2DA] p-7 md:p-9">
-        <div className="flex items-start gap-3 text-[#141517]">
-          <CheckCircle2 className="w-6 h-6 text-[#9A7B4F] shrink-0 mt-0.5" />
+      <div className="bg-white rounded-3xl border border-[#DCE3EA] p-7 md:p-9">
+        <div className="flex items-start gap-3 text-[#333652]">
+          <CheckCircle2 className="w-6 h-6 text-[#CB8E7E] shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-serif text-2xl text-[#141517]">Mensagem enviada</h3>
-            <p className="text-sm text-[#5E6066] mt-2 leading-relaxed">
+            <h3 className="font-serif text-2xl text-[#333652]">Mensagem enviada</h3>
+            <p className="text-sm text-[#555978] mt-2 leading-relaxed">
               Seu contato foi registrado com sucesso. Beatriz Luft retornará em breve com as
               informações solicitadas.
             </p>
@@ -92,7 +92,7 @@ export function LeadForm({
               <button
                 type="button"
                 onClick={() => setSubmitted(false)}
-                className="min-h-[44px] px-5 py-2.5 rounded-full border border-[#E5E2DA] text-xs uppercase tracking-[0.16em] text-[#141517] hover:border-[#141517] transition-colors cursor-pointer"
+                className="min-h-[44px] px-5 py-2.5 rounded-full border border-[#DCE3EA] text-xs uppercase tracking-[0.16em] text-[#333652] hover:border-[#001F3D] transition-colors cursor-pointer"
               >
                 Enviar nova mensagem
               </button>
@@ -100,7 +100,7 @@ export function LeadForm({
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#141517] text-white text-xs uppercase tracking-[0.16em] inline-flex items-center gap-2 hover:bg-[#9A7B4F] transition-colors"
+                className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#001F3D] text-white text-xs uppercase tracking-[0.16em] inline-flex items-center gap-2 hover:bg-[#CB8E7E] transition-colors"
               >
                 <span>Falar no WhatsApp</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -115,11 +115,11 @@ export function LeadForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-3xl border border-[#E5E2DA] p-6 md:p-9 space-y-5 shadow-[0_14px_45px_-28px_rgba(20,21,23,0.18)]"
+      className="bg-white rounded-3xl border border-[#DCE3EA] p-6 md:p-9 space-y-5 shadow-[0_14px_45px_-28px_rgba(0,31,61,0.18)]"
     >
       <div className={compact ? 'space-y-4' : 'grid grid-cols-1 md:grid-cols-2 gap-5'}>
         <div>
-          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#555978] mb-1.5">
             Nome *
           </label>
           <input
@@ -129,12 +129,12 @@ export function LeadForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Seu nome"
-            className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm text-[#141517] focus:outline-none focus:border-[#9A7B4F]"
+            className="w-full h-11 px-4 rounded-2xl bg-[#F7F9FB] border border-[#DCE3EA] text-sm text-[#333652] focus:outline-none focus:border-[#CB8E7E]"
           />
         </div>
 
         <div>
-          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#555978] mb-1.5">
             WhatsApp ou telefone *
           </label>
           <input
@@ -144,12 +144,12 @@ export function LeadForm({
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="(51) 99999-9999"
-            className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm text-[#141517] focus:outline-none focus:border-[#9A7B4F]"
+            className="w-full h-11 px-4 rounded-2xl bg-[#F7F9FB] border border-[#DCE3EA] text-sm text-[#333652] focus:outline-none focus:border-[#CB8E7E]"
           />
         </div>
 
         <div>
-          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#555978] mb-1.5">
             E-mail
           </label>
           <input
@@ -158,18 +158,18 @@ export function LeadForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="seu@email.com"
-            className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm text-[#141517] focus:outline-none focus:border-[#9A7B4F]"
+            className="w-full h-11 px-4 rounded-2xl bg-[#F7F9FB] border border-[#DCE3EA] text-sm text-[#333652] focus:outline-none focus:border-[#CB8E7E]"
           />
         </div>
 
         <div>
-          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+          <label className="block text-[11px] uppercase tracking-[0.16em] text-[#555978] mb-1.5">
             Objetivo
           </label>
           <select
             value={interest}
             onChange={(e) => setInterest(e.target.value)}
-            className="w-full h-11 px-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm text-[#141517] focus:outline-none focus:border-[#9A7B4F]"
+            className="w-full h-11 px-4 rounded-2xl bg-[#F7F9FB] border border-[#DCE3EA] text-sm text-[#333652] focus:outline-none focus:border-[#CB8E7E]"
           >
             <option value="Comprar imóvel">Comprar imóvel</option>
             <option value="Alugar imóvel">Alugar imóvel</option>
@@ -181,7 +181,7 @@ export function LeadForm({
       </div>
 
       <div>
-        <label className="block text-[11px] uppercase tracking-[0.16em] text-[#5E6066] mb-1.5">
+        <label className="block text-[11px] uppercase tracking-[0.16em] text-[#555978] mb-1.5">
           Mensagem *
         </label>
         <textarea
@@ -191,7 +191,7 @@ export function LeadForm({
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder={`Conte o que você procura em ${regionalPresence.inlineSummary}...`}
-          className="w-full p-4 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] text-sm text-[#141517] focus:outline-none focus:border-[#9A7B4F] resize-y"
+          className="w-full p-4 rounded-2xl bg-[#F7F9FB] border border-[#DCE3EA] text-sm text-[#333652] focus:outline-none focus:border-[#CB8E7E] resize-y"
         />
       </div>
 
@@ -205,7 +205,7 @@ export function LeadForm({
         <button
           type="submit"
           disabled={submitting}
-          className="min-h-[48px] px-7 py-3 rounded-full bg-[#141517] text-white text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#9A7B4F] active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
+          className="min-h-[48px] px-7 py-3 rounded-full bg-[#001F3D] text-white text-xs uppercase tracking-[0.16em] font-semibold hover:bg-[#CB8E7E] active:scale-[0.98] disabled:opacity-50 transition-[background-color,transform] duration-150 cursor-pointer"
         >
           {submitting ? 'Enviando...' : 'Solicitar atendimento'}
         </button>
@@ -214,7 +214,7 @@ export function LeadForm({
           href={whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="min-h-[48px] px-6 py-3 rounded-full border border-[#141517] text-[#141517] text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#141517] hover:text-white active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2"
+          className="min-h-[48px] px-6 py-3 rounded-full border border-[#001F3D] text-[#001F3D] text-xs uppercase tracking-[0.16em] font-semibold hover:bg-[#001F3D] hover:text-white active:scale-[0.98] transition-[background-color,color,transform] duration-150 inline-flex items-center justify-center gap-2"
         >
           <span>Conversar via WhatsApp</span>
           <ArrowUpRight className="w-3.5 h-3.5" />

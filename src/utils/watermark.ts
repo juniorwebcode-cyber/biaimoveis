@@ -54,15 +54,15 @@ function drawVectorBrandMark(
   ctx.lineJoin = 'round';
 
   if (withShadow) {
-    ctx.shadowColor = 'rgba(10, 12, 16, 0.55)';
+    ctx.shadowColor = 'rgba(0, 31, 61, 0.55)';
     ctx.shadowBlur = 6;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 1.5;
   }
 
-  // Open cantilevered architectural roofline (champagne gold)
+  // Open cantilevered architectural roofline (champagne silk)
   ctx.globalAlpha = opacity;
-  ctx.strokeStyle = '#D4B483';
+  ctx.strokeStyle = '#F8DCBF';
   ctx.lineWidth = 2.05;
   ctx.stroke(new Path2D(ROOFLINE_PATH));
 
@@ -76,8 +76,8 @@ function drawVectorBrandMark(
   ctx.lineWidth = 2.35;
   ctx.stroke(new Path2D(MONOGRAM_B_PATH));
 
-  // Sculptural L extension (champagne gold)
-  ctx.strokeStyle = '#D4B483';
+  // Sculptural L extension (champagne silk)
+  ctx.strokeStyle = '#F8DCBF';
   ctx.lineWidth = 2.35;
   ctx.stroke(new Path2D(MONOGRAM_L_PATH));
 
@@ -132,7 +132,7 @@ function drawSignatureLockup(
   if (customLogo) {
     ctx.save();
     ctx.globalAlpha = 0.88;
-    ctx.shadowColor = 'rgba(10, 12, 16, 0.55)';
+    ctx.shadowColor = 'rgba(0, 31, 61, 0.55)';
     ctx.shadowBlur = Math.max(6, Math.round(iconSize * 0.14));
     ctx.shadowOffsetY = 2;
     ctx.drawImage(customLogo, 0, iconTop, customIconWidth, iconSize);
@@ -144,8 +144,8 @@ function drawSignatureLockup(
   // Hairline architectural divider (no box or pill)
   const dividerX = customIconWidth + gap;
   ctx.save();
-  ctx.globalAlpha = 0.45;
-  ctx.strokeStyle = '#D4B483';
+  ctx.globalAlpha = 0.5;
+  ctx.strokeStyle = '#D8A790';
   ctx.lineWidth = Math.max(1, iconSize * 0.022);
   ctx.beginPath();
   ctx.moveTo(dividerX, -iconSize * 0.34);
@@ -158,17 +158,17 @@ function drawSignatureLockup(
   ctx.save();
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.shadowColor = 'rgba(10, 12, 16, 0.62)';
+  ctx.shadowColor = 'rgba(0, 31, 61, 0.62)';
   ctx.shadowBlur = Math.max(6, Math.round(iconSize * 0.16));
   ctx.shadowOffsetY = 1.5;
 
-  ctx.globalAlpha = 0.9;
+  ctx.globalAlpha = 0.92;
   ctx.fillStyle = '#FFFFFF';
   ctx.font = `500 ${titleFontSize}px "Cormorant Garamond", Georgia, "Times New Roman", serif`;
   ctx.fillText(titleText, textX, iconSize * 0.04);
 
-  ctx.globalAlpha = 0.86;
-  ctx.fillStyle = '#D4B483';
+  ctx.globalAlpha = 0.88;
+  ctx.fillStyle = '#F8DCBF';
   ctx.font = `600 ${subFontSize}px Inter, system-ui, -apple-system, sans-serif`;
   if ('letterSpacing' in ctx) {
     (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${Math.round(subFontSize * 0.28)}px`;
@@ -200,7 +200,7 @@ function drawCenterSeal(
       Math.round((customLogo.naturalWidth / customLogo.naturalHeight) * markSize)
     );
     ctx.globalAlpha = opacity;
-    ctx.shadowColor = 'rgba(10, 12, 16, 0.35)';
+    ctx.shadowColor = 'rgba(0, 31, 61, 0.38)';
     ctx.shadowBlur = 10;
     ctx.drawImage(customLogo, cx - customW / 2, cy - markSize * 0.62, customW, markSize);
   } else {
@@ -209,7 +209,7 @@ function drawCenterSeal(
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  ctx.shadowColor = 'rgba(10, 12, 16, 0.38)';
+  ctx.shadowColor = 'rgba(0, 31, 61, 0.42)';
   ctx.shadowBlur = 10;
   ctx.globalAlpha = opacity * 0.92;
   ctx.fillStyle = '#FFFFFF';

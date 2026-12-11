@@ -12,8 +12,8 @@ export function BrandLogo({
   variant?: 'dark' | 'light';
   className?: string;
 }) {
-  const primaryColor = variant === 'light' ? '#FFFFFF' : '#141517';
-  const accentColor = variant === 'light' ? '#D4B483' : '#9A7B4F';
+  const primaryColor = variant === 'light' ? '#FFFFFF' : '#333652';
+  const accentColor = variant === 'light' ? '#F8DCBF' : '#CB8E7E';
 
   return (
     <svg

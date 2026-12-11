@@ -3,20 +3,23 @@
 @theme {
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --color-canvas: #F8F7F4;
+  --color-canvas: #F9F8F6;
   --color-surface: #FFFFFF;
-  --color-ink: #141517;
-  --color-ink-muted: #5E6066;
-  --color-hairline: #E5E2DA;
-  --color-bronze: #9A7B4F;
-  --color-obsidian: #0E1012;
+  --color-mist: #AFC1D0;
+  --color-navy: #001F3D;
+  --color-ink: #333652;
+  --color-ink-muted: #555978;
+  --color-hairline: #DCE3EA;
+  --color-rose: #CB8E7E;
+  --color-champagne: #D8A790;
+  --color-silk: #F8DCBF;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #F8F7F4;
-    color: #141517;
+    background-color: #F9F8F6;
+    color: #333652;
     overflow-x: clip;
   }
 
@@ -44,7 +47,22 @@
 
 .cv-auto {
   content-visibility: auto;
-  contain-intrinsic-size: 1px 560px;
+  contain-intrinsic-size: 1px 500px;
+}
+
+@keyframes gallery-fade-in {
+  from {
+    opacity: 0.28;
+    transform: scale3d(1.012, 1.012, 1);
+  }
+  to {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+.animate-gallery-in {
+  animation: gallery-fade-in 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Pure GPU Marquee */

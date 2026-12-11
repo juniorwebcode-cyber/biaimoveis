@@ -96,7 +96,7 @@ export function PropertyDetailPage() {
   ];
 
   return (
-    <div className="pt-24 md:pt-28 pb-24 bg-[#F8F7F4]">
+    <div className="pt-24 md:pt-28 pb-24 bg-[#F9F8F6]">
       <div className="max-w-[1440px] mx-auto px-5 md:px-10">
         <div className="mb-6">
           <Link

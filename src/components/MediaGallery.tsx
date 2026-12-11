@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
 import type { MediaItem } from '../types';
 import { getSafeHref } from '../utils/formatters';
 
@@ -62,10 +61,10 @@ export function MediaGallery({
 
   if (ordered.length === 0) {
     return (
-      <div className="aspect-[16/10] rounded-3xl bg-[#1D1F22] border border-[#E5E2DA] flex items-center justify-center p-8 text-center">
+      <div className="aspect-[16/10] rounded-3xl bg-[#001F3D] border border-[#DCE3EA] flex items-center justify-center p-8 text-center">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-[#D4B483] mb-2">Galeria</p>
-          <p className="font-serif text-2xl text-white/80">{title}</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-[#D8A790] mb-2">Galeria</p>
+          <p className="font-serif text-2xl text-[#F8DCBF]">{title}</p>
         </div>
       </div>
     );
@@ -77,22 +76,16 @@ export function MediaGallery({
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative aspect-[16/10] rounded-3xl bg-[#141517] overflow-hidden border border-[#E5E2DA] group select-none"
+        className="relative aspect-[16/10] rounded-3xl bg-[#001F3D] overflow-hidden border border-[#DCE3EA] group select-none"
       >
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={current.url}
-            src={getSafeHref(current.url)}
-            alt={current.alt || title}
-            decoding="async"
-            referrerPolicy="no-referrer"
-            initial={{ opacity: 0.35, scale: 1.015 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0.35 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full h-full object-cover"
-          />
-        </AnimatePresence>
+        <img
+          key={current.url}
+          src={getSafeHref(current.url)}
+          alt={current.alt || title}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover animate-gallery-in"
+        />
 
         {/* Controls */}
         {ordered.length > 1 && (
@@ -101,7 +94,7 @@ export function MediaGallery({
               type="button"
               aria-label="Foto anterior"
               onClick={goPrev}
-              className="absolute left-3 md:left-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute left-3 md:left-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#001F3D]/70 hover:bg-[#CB8E7E] text-white flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -109,7 +102,7 @@ export function MediaGallery({
               type="button"
               aria-label="Próxima foto"
               onClick={goNext}
-              className="absolute right-3 md:right-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute right-3 md:right-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#001F3D]/70 hover:bg-[#CB8E7E] text-white flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -117,14 +110,14 @@ export function MediaGallery({
         )}
 
         <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between pointer-events-none">
-          <span className="rounded-full bg-black/65 text-white text-xs px-3.5 py-1.5 tabular-nums">
+          <span className="rounded-full bg-[#001F3D]/80 text-[#F8DCBF] text-xs px-3.5 py-1.5 tabular-nums">
             {safeIndex + 1} / {ordered.length}
           </span>
           <button
             type="button"
             aria-label="Ampliar fotografia"
             onClick={() => setLightboxOpen(true)}
-            className="pointer-events-auto min-h-[40px] px-4 rounded-full bg-black/65 hover:bg-black/90 text-white text-xs uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="pointer-events-auto min-h-[40px] px-4 rounded-full bg-[#001F3D]/80 hover:bg-[#CB8E7E] text-white text-xs uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Maximize2 className="w-3.5 h-3.5" />
             <span>Ampliar</span>
@@ -140,10 +133,10 @@ export function MediaGallery({
               key={`${item.url}-${idx}`}
               type="button"
               onClick={() => setActiveIndex(idx)}
-              className={`relative w-24 md:w-28 aspect-[4/3] rounded-2xl shrink-0 overflow-hidden border transition-all cursor-pointer ${
+              className={`relative w-24 md:w-28 aspect-[4/3] rounded-2xl shrink-0 overflow-hidden border transition-[opacity,border-color] duration-150 cursor-pointer ${
                 idx === safeIndex
-                  ? 'border-[#9A7B4F] ring-2 ring-[#9A7B4F]/40'
-                  : 'border-[#E5E2DA] opacity-70 hover:opacity-100'
+                  ? 'border-[#CB8E7E] ring-2 ring-[#CB8E7E]/45 opacity-100'
+                  : 'border-[#DCE3EA] opacity-70 hover:opacity-100'
               }`}
             >
               <img
@@ -160,65 +153,64 @@ export function MediaGallery({
       )}
 
       {/* Fullscreen Lightbox */}
-      <AnimatePresence>
-        {lightboxOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/95 text-white flex flex-col justify-between p-4 md:p-8"
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-          >
-            <div className="flex items-center justify-between gap-4">
-              <div className="text-xs uppercase tracking-[0.18em] text-white/70 tabular-nums">
-                {title} · {safeIndex + 1} / {ordered.length}
-              </div>
-              <button
-                type="button"
-                aria-label="Fechar ampliação"
-                onClick={() => setLightboxOpen(false)}
-                className="w-11 h-11 rounded-full flex items-center justify-center border border-white/25 hover:bg-white hover:text-black transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+      {lightboxOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          className="fixed inset-0 z-50 bg-[#001F3D]/96 text-white flex flex-col justify-between p-4 md:p-8 animate-gallery-in"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          <div className="flex items-center justify-between gap-4">
+            <div className="text-xs uppercase tracking-[0.18em] text-[#AFC1D0] tabular-nums">
+              {title} · {safeIndex + 1} / {ordered.length}
             </div>
+            <button
+              type="button"
+              aria-label="Fechar ampliação"
+              onClick={() => setLightboxOpen(false)}
+              className="w-11 h-11 rounded-full flex items-center justify-center border border-[#AFC1D0]/35 hover:bg-[#F8DCBF] hover:text-[#001F3D] transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
 
-            <div className="relative flex-1 flex items-center justify-center my-4 overflow-hidden">
-              <img
-                src={getSafeHref(current.url)}
-                alt={current.alt || title}
-                referrerPolicy="no-referrer"
-                className="max-h-[82vh] max-w-full rounded-2xl object-contain"
-              />
-              {ordered.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    aria-label="Anterior"
-                    onClick={goPrev}
-                    className="absolute left-2 md:left-6 w-12 h-12 rounded-full bg-black/60 hover:bg-white hover:text-black flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <ChevronLeft className="w-6 h-6" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Próxima"
-                    onClick={goNext}
-                    className="absolute right-2 md:right-6 w-12 h-12 rounded-full bg-black/60 hover:bg-white hover:text-black flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <ChevronRight className="w-6 h-6" />
-                  </button>
-                </>
-              )}
-            </div>
-
-            {current.alt && (
-              <p className="text-center text-xs text-white/70">{current.alt}</p>
+          <div className="relative flex-1 flex items-center justify-center my-4 overflow-hidden">
+            <img
+              key={`lb-${current.url}`}
+              src={getSafeHref(current.url)}
+              alt={current.alt || title}
+              referrerPolicy="no-referrer"
+              className="max-h-[82vh] max-w-full rounded-2xl object-contain animate-gallery-in"
+            />
+            {ordered.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Anterior"
+                  onClick={goPrev}
+                  className="absolute left-2 md:left-6 w-12 h-12 rounded-full bg-[#001F3D]/70 border border-[#AFC1D0]/30 hover:bg-[#F8DCBF] hover:text-[#001F3D] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-6 h-6" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Próxima"
+                  onClick={goNext}
+                  className="absolute right-2 md:right-6 w-12 h-12 rounded-full bg-[#001F3D]/70 border border-[#AFC1D0]/30 hover:bg-[#F8DCBF] hover:text-[#001F3D] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-6 h-6" />
+                </button>
+              </>
             )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+
+          {current.alt && (
+            <p className="text-center text-xs text-[#AFC1D0]">{current.alt}</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

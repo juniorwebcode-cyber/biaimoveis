@@ -72,24 +72,24 @@ export function BlogPage() {
   );
 
   return (
-    <div className="pt-24 md:pt-32 pb-24 bg-[#F8F7F4] min-h-screen">
+    <div className="pt-24 md:pt-32 pb-24 bg-[#F9F8F6] min-h-screen">
       <div className="max-w-[1440px] mx-auto px-5 md:px-10">
         {/* Editorial Masthead */}
-        <div className="pb-10 border-b border-[#E5E2DA] flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="pb-10 border-b border-[#DCE3EA] flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-3xl">
-            <p className="text-xs uppercase tracking-[0.22em] text-[#9A7B4F] mb-3">
+            <p className="text-xs uppercase tracking-[0.22em] text-[#9E5E4F] font-medium mb-3">
               Notícias &amp; Artigos
             </p>
-            <h1 className="font-serif text-4xl md:text-6xl text-[#141517] font-normal text-balance">
+            <h1 className="font-serif text-4xl md:text-6xl text-[#333652] font-normal text-balance">
               Jornal Imobiliário
             </h1>
-            <p className="mt-4 text-sm md:text-base text-[#5E6066] leading-relaxed">
+            <p className="mt-4 text-sm md:text-base text-[#555978] leading-relaxed">
               Análises de mercado, tendências arquitetônicas, lançamentos e guias práticos sobre
               compra, locação e investimento em {regionalPresence.inlineSummary}.
             </p>
           </div>
 
-          <div className="text-xs text-[#5E6066] tabular-nums shrink-0">
+          <div className="text-xs text-[#555978] tabular-nums shrink-0">
             {publishedPosts.length}{' '}
             {publishedPosts.length === 1 ? 'publicação' : 'publicações'}
           </div>
@@ -104,10 +104,10 @@ export function BlogPage() {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`min-h-[40px] px-5 rounded-full text-xs uppercase tracking-[0.14em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                className={`min-h-[40px] px-5 rounded-full text-xs uppercase tracking-[0.14em] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#141517] text-white'
-                    : 'bg-white border border-[#E5E2DA] text-[#5E6066] hover:border-[#141517] hover:text-[#141517]'
+                    ? 'bg-[#001F3D] text-[#F8DCBF]'
+                    : 'bg-white border border-[#DCE3EA] text-[#555978] hover:border-[#001F3D] hover:text-[#333652]'
                 }`}
               >
                 {cat.label}
@@ -120,28 +120,28 @@ export function BlogPage() {
         <div className="mt-10">
           {loadingPublic ? (
             <div className="space-y-8">
-              <div className="h-[420px] rounded-3xl bg-white border border-[#E5E2DA] animate-pulse" />
+              <div className="h-[420px] rounded-3xl bg-white border border-[#DCE3EA] animate-pulse" />
               <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
                 {[0, 1, 2].map((s) => (
                   <div
                     key={s}
-                    className="h-[380px] rounded-3xl bg-white border border-[#E5E2DA] animate-pulse"
+                    className="h-[380px] rounded-3xl bg-white border border-[#DCE3EA] animate-pulse"
                   />
                 ))}
               </div>
             </div>
           ) : !leadPost ? (
-            <div className="bg-white rounded-3xl border border-[#E5E2DA] p-10 md:p-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+            <div className="bg-white rounded-3xl border border-[#DCE3EA] p-10 md:p-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
               <div className="max-w-xl">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#9A7B4F] mb-2">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#9E5E4F] font-medium mb-2">
                   Publicações em atualização
                 </p>
-                <h2 className="font-serif text-3xl text-[#141517]">
+                <h2 className="font-serif text-3xl text-[#333652]">
                   {selectedCategory === 'todos'
                     ? 'Novos artigos e novidades em breve'
                     : 'Nenhum artigo publicado nesta categoria'}
                 </h2>
-                <p className="text-sm text-[#5E6066] mt-3 leading-relaxed">
+                <p className="text-sm text-[#555978] mt-3 leading-relaxed">
                   Enquanto preparamos as próximas matérias com fotos e vídeos dos nossos endereços
                   em {regionalPresence.inlineSummary}, explore os imóveis disponíveis ou converse
                   diretamente com {settings.brokerName}.
@@ -152,7 +152,7 @@ export function BlogPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedCategory('todos')}
-                    className="min-h-[46px] px-6 rounded-full border border-[#141517] text-[#141517] text-xs uppercase tracking-[0.16em] cursor-pointer"
+                    className="min-h-[46px] px-6 rounded-full border border-[#001F3D] text-[#001F3D] text-xs uppercase tracking-[0.16em] font-semibold cursor-pointer hover:bg-[#001F3D] hover:text-white transition-colors"
                   >
                     Ver todas as categorias
                   </button>
@@ -161,7 +161,7 @@ export function BlogPage() {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[46px] px-6 py-3 rounded-full bg-[#141517] text-white text-xs uppercase tracking-[0.16em] inline-flex items-center gap-2 hover:bg-[#9A7B4F] transition-colors"
+                  className="min-h-[46px] px-6 py-3 rounded-full bg-[#001F3D] text-white text-xs uppercase tracking-[0.16em] font-semibold inline-flex items-center gap-2 hover:bg-[#CB8E7E] transition-colors"
                 >
                   <span>Falar com a Bia</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -174,14 +174,15 @@ export function BlogPage() {
               <Reveal>
                 <Link
                   to={`/blog/${leadPost.slug || leadPost.id}`}
-                  className="group grid grid-cols-1 lg:grid-cols-12 rounded-3xl bg-white border border-[#E5E2DA] overflow-hidden hover:border-[#9A7B4F]/60 transition-colors"
+                  className="group grid grid-cols-1 lg:grid-cols-12 rounded-3xl bg-white border border-[#DCE3EA] overflow-hidden hover:border-[#CB8E7E] transition-colors"
                 >
-                  <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:min-h-[430px] bg-[#141517] overflow-hidden">
+                  <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:min-h-[430px] bg-[#001F3D] overflow-hidden">
                     {getPostCover(leadPost) ? (
                       <img
                         src={getPostCover(leadPost)}
                         alt={leadPost.title}
                         loading="eager"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
@@ -194,8 +195,8 @@ export function BlogPage() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center p-10 text-center bg-gradient-to-br from-[#141517] to-[#26292E]">
-                        <span className="font-serif text-3xl text-white/80">
+                      <div className="w-full h-full flex items-center justify-center p-10 text-center bg-gradient-to-br from-[#001F3D] to-[#0A2C4E]">
+                        <span className="font-serif text-3xl text-[#F8DCBF]">
                           {settings.brandName}
                         </span>
                       </div>
@@ -204,8 +205,8 @@ export function BlogPage() {
 
                   <div className="lg:col-span-5 p-7 md:p-11 flex flex-col justify-between gap-6">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E6066]">
-                        <span className="text-[#9A7B4F] uppercase tracking-[0.16em] font-medium">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#555978]">
+                        <span className="text-[#9E5E4F] uppercase tracking-[0.16em] font-semibold">
                           {getBlogCategoryLabel(leadPost.category)}
                         </span>
                         {leadPost.publishedAt && (
@@ -220,20 +221,20 @@ export function BlogPage() {
                         <span className="tabular-nums">{leadPost.readTimeMinutes || 3} min</span>
                       </div>
 
-                      <h2 className="font-serif text-3xl md:text-4xl text-[#141517] font-normal mt-4 leading-[1.12] group-hover:text-[#9A7B4F] transition-colors text-balance">
+                      <h2 className="font-serif text-3xl md:text-4xl text-[#333652] font-normal mt-4 leading-[1.12] group-hover:text-[#9E5E4F] transition-colors text-balance">
                         {leadPost.title}
                       </h2>
 
-                      <p className="mt-4 text-sm md:text-base text-[#5E6066] leading-relaxed line-clamp-3">
+                      <p className="mt-4 text-sm md:text-base text-[#555978] leading-relaxed line-clamp-3">
                         {leadPost.subtitle || getExcerpt(leadPost.content, 200)}
                       </p>
                     </div>
 
-                    <div className="pt-5 border-t border-[#E5E2DA] flex flex-wrap items-center justify-between gap-4">
-                      <div className="flex items-center gap-4 text-xs text-[#5E6066]">
+                    <div className="pt-5 border-t border-[#DCE3EA] flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-4 text-xs text-[#555978]">
                         {leadPost.images.length > 0 && (
                           <span className="inline-flex items-center gap-1.5 tabular-nums">
-                            <ImageIcon className="w-3.5 h-3.5 text-[#9A7B4F]" />
+                            <ImageIcon className="w-3.5 h-3.5 text-[#CB8E7E]" />
                             <span>
                               {leadPost.images.length}{' '}
                               {leadPost.images.length === 1 ? 'foto' : 'fotos'}
@@ -242,7 +243,7 @@ export function BlogPage() {
                         )}
                         {leadPost.videos.length > 0 && (
                           <span className="inline-flex items-center gap-1.5 tabular-nums">
-                            <Film className="w-3.5 h-3.5 text-[#9A7B4F]" />
+                            <Film className="w-3.5 h-3.5 text-[#CB8E7E]" />
                             <span>
                               {leadPost.videos.length}{' '}
                               {leadPost.videos.length === 1 ? 'vídeo' : 'vídeos'}
@@ -251,7 +252,7 @@ export function BlogPage() {
                         )}
                       </div>
 
-                      <span className="min-h-[42px] px-5 rounded-full bg-[#141517] group-hover:bg-[#9A7B4F] text-white text-xs uppercase tracking-[0.16em] inline-flex items-center gap-2 transition-colors">
+                      <span className="min-h-[42px] px-5 rounded-full bg-[#001F3D] group-hover:bg-[#CB8E7E] text-white text-xs uppercase tracking-[0.16em] font-semibold inline-flex items-center gap-2 transition-colors">
                         <span>Ler artigo</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </span>
@@ -262,21 +263,22 @@ export function BlogPage() {
 
               {/* Tier 2: Editorial Article Grid */}
               {secondaryPosts.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 cv-auto">
                   {secondaryPosts.map((post, idx) => {
                     const cover = getPostCover(post);
                     return (
                       <Reveal key={post.id} delay={idx * 0.04}>
                         <Link
                           to={`/blog/${post.slug || post.id}`}
-                          className="group h-full flex flex-col bg-white rounded-3xl border border-[#E5E2DA] overflow-hidden hover:border-[#9A7B4F]/60 transition-colors"
+                          className="group h-full flex flex-col bg-white rounded-3xl border border-[#DCE3EA] overflow-hidden hover:border-[#CB8E7E] transition-colors"
                         >
-                          <div className="relative aspect-[16/10] bg-[#1D1F22] overflow-hidden">
+                          <div className="relative aspect-[16/10] bg-[#001F3D] overflow-hidden">
                             {cover ? (
                               <img
                                 src={cover}
                                 alt={post.title}
                                 loading="lazy"
+                                decoding="async"
                                 referrerPolicy="no-referrer"
                                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                               />
@@ -290,7 +292,7 @@ export function BlogPage() {
                               />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center p-6 text-center">
-                                <span className="font-serif text-xl text-white/75">
+                                <span className="font-serif text-xl text-[#F8DCBF]">
                                   {settings.brandName}
                                 </span>
                               </div>
@@ -299,8 +301,8 @@ export function BlogPage() {
 
                           <div className="p-6 md:p-7 flex-1 flex flex-col justify-between gap-5">
                             <div>
-                              <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E6066]">
-                                <span className="text-[#9A7B4F] uppercase tracking-[0.14em] font-medium">
+                              <div className="flex flex-wrap items-center gap-2 text-xs text-[#555978]">
+                                <span className="text-[#9E5E4F] uppercase tracking-[0.14em] font-semibold">
                                   {getBlogCategoryLabel(post.category)}
                                 </span>
                                 {post.publishedAt && (
@@ -317,30 +319,30 @@ export function BlogPage() {
                                 </span>
                               </div>
 
-                              <h3 className="font-serif text-2xl text-[#141517] mt-3 leading-snug group-hover:text-[#9A7B4F] transition-colors">
+                              <h3 className="font-serif text-2xl text-[#333652] mt-3 leading-snug group-hover:text-[#9E5E4F] transition-colors">
                                 {post.title}
                               </h3>
-                              <p className="text-sm text-[#5E6066] mt-2.5 line-clamp-3 leading-relaxed">
+                              <p className="text-sm text-[#555978] mt-2.5 line-clamp-3 leading-relaxed">
                                 {post.subtitle || getExcerpt(post.content, 150)}
                               </p>
                             </div>
 
-                            <div className="pt-4 border-t border-[#E5E2DA] flex items-center justify-between text-xs">
-                              <span className="text-[#5E6066] inline-flex items-center gap-3 tabular-nums">
+                            <div className="pt-4 border-t border-[#DCE3EA] flex items-center justify-between text-xs">
+                              <span className="text-[#555978] inline-flex items-center gap-3 tabular-nums">
                                 {post.images.length > 0 && (
                                   <span className="inline-flex items-center gap-1">
-                                    <ImageIcon className="w-3.5 h-3.5 text-[#9A7B4F]" />
+                                    <ImageIcon className="w-3.5 h-3.5 text-[#CB8E7E]" />
                                     {post.images.length}
                                   </span>
                                 )}
                                 {post.videos.length > 0 && (
                                   <span className="inline-flex items-center gap-1">
-                                    <Film className="w-3.5 h-3.5 text-[#9A7B4F]" />
+                                    <Film className="w-3.5 h-3.5 text-[#CB8E7E]" />
                                     {post.videos.length}
                                   </span>
                                 )}
                               </span>
-                              <span className="uppercase tracking-[0.14em] text-[#141517] group-hover:text-[#9A7B4F] inline-flex items-center gap-1 font-medium">
+                              <span className="uppercase tracking-[0.14em] text-[#001F3D] group-hover:text-[#9E5E4F] inline-flex items-center gap-1 font-semibold">
                                 <span>Ler artigo</span>
                                 <ArrowUpRight className="w-3.5 h-3.5" />
                               </span>

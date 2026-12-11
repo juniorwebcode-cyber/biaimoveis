@@ -95,8 +95,8 @@ function ScrollToTop() {
 
 function RouteFallback() {
   return (
-    <div className="min-h-[65vh] flex items-center justify-center bg-[#F8F7F4]">
-      <div className="w-8 h-8 rounded-full border-2 border-[#E5E2DA] border-t-[#9A7B4F] animate-spin" />
+    <div className="min-h-[65vh] flex items-center justify-center bg-[#F9F8F6]">
+      <div className="w-8 h-8 rounded-full border-2 border-[#DCE3EA] border-t-[#CB8E7E] animate-spin" />
     </div>
   );
 }
@@ -108,8 +108,27 @@ function PublicLayout({
   children: React.ReactNode;
   onReplayIntro: () => void;
 }) {
+  useEffect(() => {
+    const warmUp = () => {
+      prefetchRoute('/imoveis');
+      prefetchRoute('/empreendimentos');
+      prefetchRoute('/blog');
+      prefetchRoute('/sobre');
+    };
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(warmUp, { timeout: 1800 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(warmUp, 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#141517]">
+    <div className="min-h-screen flex flex-col bg-[#F9F8F6] text-[#333652]">
       <Header />
       <main className="flex-1">{children}</main>
       <Footer onReplayIntro={onReplayIntro} />
@@ -128,22 +147,13 @@ function AppShell() {
   const [showIntro, setShowIntro] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     if (window.location.pathname.startsWith('/admin')) return false;
-    try {
-      return !sessionStorage.getItem(INTRO_SESSION_KEY);
-    } catch {
-      return true;
-    }
+    return true;
   });
   const [forceReplay, setForceReplay] = useState(false);
 
   const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
     setForceReplay(false);
-    try {
-      sessionStorage.setItem(INTRO_SESSION_KEY, '1');
-    } catch {
-      // Ignore storage failures
-    }
   }, []);
 
   const handleReplayIntro = useCallback(() => {

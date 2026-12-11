@@ -282,12 +282,12 @@ export function VirtualAssistant() {
       return 'bg-[#25D366] text-white hover:bg-[#20BD5A]';
     }
     if (variant === 'instagram') {
-      return 'bg-[#141517] text-white hover:bg-[#9A7B4F]';
+      return 'bg-[#001F3D] text-white hover:bg-[#CB8E7E]';
     }
     if (variant === 'primary') {
-      return 'bg-[#9A7B4F] text-white hover:bg-[#141517]';
+      return 'bg-[#CB8E7E] text-white hover:bg-[#001F3D]';
     }
-    return 'bg-white text-[#141517] border border-[#E5E2DA] hover:border-[#141517]';
+    return 'bg-white text-[#333652] border border-[#DCE3EA] hover:border-[#001F3D]';
   };
 
   return (
@@ -298,7 +298,7 @@ export function VirtualAssistant() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? 'Fechar assistente virtual Sofia' : 'Abrir assistente virtual Sofia'}
         aria-expanded={open}
-        className="fixed bottom-5 left-4 sm:left-5 z-30 min-h-[54px] pl-1.5 pr-4 py-1.5 rounded-full bg-[#141517] text-white border border-white/15 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.52)] hover:border-[#D4B483]/60 active:scale-[0.98] transition-all inline-flex items-center gap-3 cursor-pointer"
+        className="fixed bottom-5 left-4 sm:left-5 z-30 min-h-[54px] pl-1.5 pr-4 py-1.5 rounded-full bg-[#001F3D] text-white border border-[#AFC1D0]/30 shadow-[0_18px_40px_-14px_rgba(0,31,61,0.55)] hover:border-[#F8DCBF]/75 active:scale-[0.98] transition-[transform,border-color] duration-150 inline-flex items-center gap-3 cursor-pointer"
       >
         <span className="relative shrink-0">
           <img
@@ -306,16 +306,16 @@ export function VirtualAssistant() {
             alt="Sofia — Assistente Virtual"
             loading="eager"
             decoding="async"
-            className="w-10 h-10 rounded-full object-cover object-top border border-[#D4B483]/70"
+            className="w-10 h-10 rounded-full object-cover object-top border border-[#F8DCBF]/80"
           />
           <span
             aria-hidden="true"
-            className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#141517]"
+            className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#001F3D]"
           />
         </span>
         <span className="text-left leading-tight">
-          <span className="block text-xs font-medium tracking-wide text-white">Sofia</span>
-          <span className="block text-[10px] uppercase tracking-[0.14em] text-[#D4B483]">
+          <span className="block text-xs font-semibold tracking-wide text-white">Sofia</span>
+          <span className="block text-[10px] uppercase tracking-[0.14em] text-[#F8DCBF]">
             Assistente Online
           </span>
         </span>
@@ -326,22 +326,22 @@ export function VirtualAssistant() {
         <div
           role="dialog"
           aria-label="Assistente virtual Sofia"
-          className="fixed bottom-21 left-4 sm:left-5 z-40 w-[min(370px,calc(100vw-2rem))] max-h-[min(540px,calc(100dvh-7rem))] rounded-3xl bg-white border border-[#E5E2DA] shadow-[0_28px_70px_-20px_rgba(20,21,23,0.4)] flex flex-col overflow-hidden"
+          className="fixed bottom-21 left-4 sm:left-5 z-40 w-[min(370px,calc(100vw-2rem))] max-h-[min(540px,calc(100dvh-7rem))] rounded-3xl bg-white border border-[#DCE3EA] shadow-[0_28px_70px_-20px_rgba(0,31,61,0.42)] flex flex-col overflow-hidden"
         >
           {/* Header with Humanized Portrait */}
-          <div className="bg-[#0E1012] text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
+          <div className="bg-[#001F3D] text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               <div className="relative shrink-0">
                 <img
                   src={SOFIA_AVATAR}
                   alt="Sofia"
-                  className="w-11 h-11 rounded-full object-cover object-top border border-[#D4B483]/75"
+                  className="w-11 h-11 rounded-full object-cover object-top border border-[#F8DCBF]/80"
                 />
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0E1012]" />
+                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#001F3D]" />
               </div>
               <div className="min-w-0">
                 <p className="font-serif text-lg leading-tight text-white truncate">Sofia</p>
-                <p className="text-[11px] text-[#D4B483] tracking-wide truncate">
+                <p className="text-[11px] text-[#D8A790] tracking-wide truncate">
                   Assistente · {settings.brandName}
                 </p>
               </div>
@@ -351,14 +351,14 @@ export function VirtualAssistant() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Fechar conversa"
-              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#F8DCBF] hover:text-[#001F3D] text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Messages */}
-          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8F7F4]">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F9F8F6]">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -369,8 +369,8 @@ export function VirtualAssistant() {
                 <div
                   className={`max-w-[88%] rounded-2xl px-4 py-3 text-xs sm:text-[13px] leading-relaxed ${
                     msg.sender === 'user'
-                      ? 'bg-[#141517] text-white rounded-br-sm'
-                      : 'bg-white text-[#141517] border border-[#E5E2DA] rounded-bl-sm'
+                      ? 'bg-[#001F3D] text-white rounded-br-sm'
+                      : 'bg-white text-[#333652] border border-[#DCE3EA] rounded-bl-sm'
                   }`}
                 >
                   {msg.text}
@@ -413,13 +413,13 @@ export function VirtualAssistant() {
           </div>
 
           {/* Quick Topic Chips */}
-          <div className="px-3.5 pt-2.5 pb-1.5 bg-white border-t border-[#E5E2DA] flex items-center gap-1.5 overflow-x-auto shrink-0">
+          <div className="px-3.5 pt-2.5 pb-1.5 bg-white border-t border-[#DCE3EA] flex items-center gap-1.5 overflow-x-auto shrink-0">
             {quickQuestions.map((item) => (
               <button
                 key={item}
                 type="button"
                 onClick={() => sendMessage(item)}
-                className="px-3 py-1.5 rounded-full bg-[#F8F7F4] hover:bg-[#141517] hover:text-white border border-[#E5E2DA] text-[11px] text-[#141517] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-full bg-[#EEF3F7] hover:bg-[#001F3D] hover:text-[#F8DCBF] border border-[#DCE3EA] text-[11px] text-[#333652] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
               >
                 {item}
               </button>
@@ -437,12 +437,12 @@ export function VirtualAssistant() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Pergunte sobre compra, locação ou redes..."
               aria-label="Digite sua dúvida para a Sofia"
-              className="flex-1 h-10 px-4 rounded-full bg-[#F8F7F4] border border-[#E5E2DA] text-xs text-[#141517] placeholder:text-[#5E6066]/70 focus:outline-none focus:border-[#9A7B4F]"
+              className="flex-1 h-10 px-4 rounded-full bg-[#F7F9FB] border border-[#DCE3EA] text-xs text-[#333652] placeholder:text-[#555978]/70 focus:outline-none focus:border-[#CB8E7E]"
             />
             <button
               type="submit"
               aria-label="Enviar pergunta"
-              className="w-10 h-10 rounded-full bg-[#141517] hover:bg-[#9A7B4F] text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-full bg-[#001F3D] hover:bg-[#CB8E7E] text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
             >
               <Send className="w-4 h-4" />
             </button>
